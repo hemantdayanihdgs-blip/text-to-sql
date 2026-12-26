@@ -1,0 +1,109 @@
+
+[
+    {
+        "id": 1,
+        "question": "Show all students.",
+        "sql": "SELECT * FROM students;"
+    },
+    {
+        "id": 2,
+        "question": "Show the names and CGPA of all students.",
+        "sql": "SELECT name, cgpa FROM students;"
+    },
+    {
+        "id": 3,
+        "question": "Find all students belonging to the CSE branch.",
+        "sql": "SELECT * FROM students WHERE branch = 'CSE';"
+    },
+    {
+        "id": 4,
+        "question": "Find students whose CGPA is greater than 8.5.",
+        "sql": "SELECT * FROM students WHERE cgpa > 8.5;"
+    },
+    {
+        "id": 5,
+        "question": "Find students whose CGPA is between 8 and 9.",
+        "sql": "SELECT * FROM students WHERE cgpa BETWEEN 8 AND 9;"
+    },
+    {
+        "id": 6,
+        "question": "Display all students sorted by CGPA from highest to lowest.",
+        "sql": "SELECT * FROM students ORDER BY cgpa DESC;"
+    },
+    {
+        "id": 7,
+        "question": "Find the top three students according to CGPA.",
+        "sql": "SELECT * FROM students ORDER BY cgpa DESC LIMIT 3;"
+    },
+    {
+        "id": 8,
+        "question": "Count the total number of students.",
+        "sql": "SELECT COUNT(*) FROM students;"
+    },
+    {
+        "id": 9,
+        "question": "Calculate the average CGPA of all students.",
+        "sql": "SELECT AVG(cgpa) FROM students;"
+    },
+    {
+        "id": 10,
+        "question": "Find the highest and lowest CGPA among students.",
+        "sql": "SELECT MAX(cgpa), MIN(cgpa) FROM students;"
+    },
+    {
+        "id": 11,
+        "question": "Count the number of students in each branch.",
+        "sql": "SELECT branch, COUNT(*) FROM students GROUP BY branch;"
+    },
+    {
+        "id": 12,
+        "question": "Calculate the average CGPA of each branch.",
+        "sql": "SELECT branch, AVG(cgpa) FROM students GROUP BY branch;"
+    },
+    {
+        "id": 13,
+        "question": "Find branches having more than two students.",
+        "sql": "SELECT branch, COUNT(*) FROM students GROUP BY branch HAVING COUNT(*) > 2;"
+    },
+    {
+        "id": 14,
+        "question": "Find branches whose average CGPA is above 8.5.",
+        "sql": "SELECT branch, AVG(cgpa) FROM students GROUP BY branch HAVING AVG(cgpa) > 8.5;"
+    },
+    {
+        "id": 15,
+        "question": "Count the total number of faculty members.",
+        "sql": "SELECT COUNT(*) FROM faculty;"
+    },
+    {
+        "id": 16,
+        "question": "Find faculty members with more than 10 years of experience.",
+        "sql": "SELECT * FROM faculty WHERE experience > 10;"
+    },
+    {
+        "id": 17,
+        "question": "Show courses having at least 3 credits.",
+        "sql": "SELECT * FROM courses WHERE credits >= 3;"
+    },
+    {
+        "id": 18,
+        "question": "Count the total number of courses.",
+        "sql": "SELECT COUNT(*) FROM courses;"
+    },
+    {
+        "id": 19,
+        "question": "Calculate the average credits of all courses.",
+        "sql": "SELECT AVG(credits) FROM courses;"
+    },
+    {
+        "id": 20,
+        "question": "Count the number of enrollments in each semester.",
+        "sql": "SELECT semester, COUNT(*) FROM enrollments GROUP BY semester;"
+    }
+    ,
+    {
+        "id": 21,
+        "question": "Find students belonging to the IT branch.",
+        "sql": "SELECT * FROM students WHERE branch = 'IT';"
+    }
+]
