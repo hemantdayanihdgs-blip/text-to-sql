@@ -1,8 +1,8 @@
-
 import sqlite3
+from pathlib import Path
 
-connection = sqlite3.connect("database/college.db")
-cursor = connection.cursor()
+BASE_DIR = Path(__file__).resolve().parent
+DATABASE_PATH = BASE_DIR / "database" / "college.db"
 
 queries = [
     (
@@ -56,14 +56,20 @@ queries = [
     )
 ]
 
-for title, query in queries:
-    print("\n" + "=" * 45)
-    print(title)
-    print("=" * 45)
+connection = sqlite3.connect(DATABASE_PATH.as_uri() + "?mode=ro", uri=True)
 
-    cursor.execute(query)
+try:
+    cursor = connection.cursor()
 
-    for row in cursor.fetchall():
-        print(row)
+    for title, query in queries:
+        print("\n" + "=" * 45)
+        print(title)
+        print("=" * 45)
 
-connection.close()
+        cursor.execute(query)
+
+        for row in cursor.fetchall():
+            print(row)
+
+finally:
+    connection.close()
