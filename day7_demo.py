@@ -4,11 +4,10 @@ import sqlite3
 import re
 from pathlib import Path
 from difflib import get_close_matches
+from db import get_readonly_connection
 
 BASE_DIR = Path(__file__).resolve().parent
-
 DATASET_PATH = BASE_DIR / "data" / "text_to_sql_dataset.json"
-DATABASE_PATH = BASE_DIR / "database" / "college.db"
 
 def normalize(text):
     text = text.lower()
@@ -78,17 +77,14 @@ try:
         print("\nGenerated SQL:")
         print(matched_sql)
 
-        if not matched_sql.lstrip().lower().startswith("select"):
-            raise ValueError("Only SELECT queries are allowed.")
-
-        connection = sqlite3.connect(
-            DATABASE_PATH.as_uri() + "?mode=ro",
-            uri=True
-        )
+        connection = get_readonly_connection()
 
         try:
             cursor = connection.cursor()
             cursor.execute(matched_sql)
+
+            if cursor.description is None:
+                raise ValueError("Query did not return a result set.")
 
             columns = [description[0] for description in cursor.description]
             rows = cursor.fetchall()
