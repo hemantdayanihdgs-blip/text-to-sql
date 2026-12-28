@@ -155,3 +155,16 @@ A query can execute successfully and still return zero rows. Execution success c
 - Automated tests for expected query results
 - Improved evaluation using execution accuracy and result comparison
 - A user-friendly interface
+
+## Evaluation records
+
+- [Failure log](failure_log.md): engineering failures, observed limitations, causes and follow-up actions.
+- [Results](results.md): measured evaluation results and experiment history.
+
+Run the baseline retrieval robustness test from the project root:
+
+```powershell
+py -3.12 tests/baseline_robustness.py
+```
+
+The robustness test measures retrieval of expected dataset entries. It is separate from SQL execution evaluation and does not establish semantic correctness of query results.
