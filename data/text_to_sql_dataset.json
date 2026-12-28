@@ -106,4 +106,250 @@
         "question": "Find students belonging to the IT branch.",
         "sql": "SELECT * FROM students WHERE branch = 'IT';"
     }
+    ,
+    {
+        "id": 22,
+        "question": "Show every student with the courses they are enrolled in.",
+        "sql": "SELECT s.name, c.course_name FROM students s INNER JOIN enrollments e ON s.student_id = e.student_id INNER JOIN courses c ON e.course_id = c.course_id;"
+    },
+    {
+        "id": 23,
+        "question": "Display student names, course names and their grades.",
+        "sql": "SELECT s.name, c.course_name, e.grade FROM students s JOIN enrollments e ON s.student_id = e.student_id JOIN courses c ON e.course_id = c.course_id;"
+    },
+    {
+        "id": 24,
+        "question": "Show all courses along with the faculty members teaching them.",
+        "sql": "SELECT c.course_name, f.name AS faculty_name FROM courses c LEFT JOIN faculty f ON c.faculty_id = f.faculty_id;"
+    },
+    {
+        "id": 25,
+        "question": "Find students who are not enrolled in any course.",
+        "sql": "SELECT s.name FROM students s LEFT JOIN enrollments e ON s.student_id = e.student_id WHERE e.enrollment_id IS NULL;"
+    },
+    {
+        "id": 26,
+        "question": "Count the number of students enrolled in each course.",
+        "sql": "SELECT c.course_name, COUNT(e.student_id) AS student_count FROM courses c LEFT JOIN enrollments e ON c.course_id = e.course_id GROUP BY c.course_id, c.course_name;"
+    },
+    {
+        "id": 27,
+        "question": "Find faculty members who teach more than one course.",
+        "sql": "SELECT f.name, COUNT(c.course_id) AS course_count FROM faculty f JOIN courses c ON f.faculty_id = c.faculty_id GROUP BY f.faculty_id, f.name HAVING COUNT(c.course_id) > 1;"
+    },
+    {
+        "id": 28,
+        "question": "Display each student's name, branch, course and semester.",
+        "sql": "SELECT s.name, s.branch, c.course_name, e.semester FROM students s JOIN enrollments e ON s.student_id = e.student_id JOIN courses c ON e.course_id = c.course_id;"
+    },
+    {
+        "id": 29,
+        "question": "Find students enrolled in courses taught by faculty members with more than ten years of experience.",
+        "sql": "SELECT DISTINCT s.name FROM students s JOIN enrollments e ON s.student_id = e.student_id JOIN courses c ON e.course_id = c.course_id JOIN faculty f ON c.faculty_id = f.faculty_id WHERE f.experience > 10;"
+    },
+    {
+        "id": 30,
+        "question": "Find courses that have no students enrolled.",
+        "sql": "SELECT c.course_name FROM courses c LEFT JOIN enrollments e ON c.course_id = e.course_id WHERE e.enrollment_id IS NULL;"
+    },
+    {
+        "id": 31,
+        "question": "Calculate the total number of enrollments handled by each faculty member.",
+        "sql": "SELECT f.name, COUNT(e.enrollment_id) AS total_enrollments FROM faculty f LEFT JOIN courses c ON f.faculty_id = c.faculty_id LEFT JOIN enrollments e ON c.course_id = e.course_id GROUP BY f.faculty_id, f.name;"
+    },
+    {
+        "id": 32,
+        "question": "Find students who are enrolled in more than one course.",
+        "sql": "SELECT s.name, COUNT(e.course_id) AS course_count FROM students s JOIN enrollments e ON s.student_id = e.student_id GROUP BY s.student_id, s.name HAVING COUNT(e.course_id) > 1;"
+    },
+    {
+        "id": 33,
+        "question": "Find students whose CGPA is above the overall average CGPA.",
+        "sql": "SELECT name, cgpa FROM students WHERE cgpa > (SELECT AVG(cgpa) FROM students);"
+    },
+    {
+        "id": 34,
+        "question": "Find students who have the highest CGPA.",
+        "sql": "SELECT name, cgpa FROM students WHERE cgpa = (SELECT MAX(cgpa) FROM students);"
+    },
+    {
+        "id": 35,
+        "question": "Find courses whose credits are greater than the average course credits.",
+        "sql": "SELECT course_name, credits FROM courses WHERE credits > (SELECT AVG(credits) FROM courses);"
+    },
+    {
+        "id": 36,
+        "question": "Find students whose CGPA is greater than the average CGPA of their own branch.",
+        "sql": "SELECT s.name, s.branch, s.cgpa FROM students s WHERE s.cgpa > (SELECT AVG(s2.cgpa) FROM students s2 WHERE s2.branch = s.branch);"
+    },
+    {
+        "id": 37,
+        "question": "Find faculty members who teach at least one course.",
+        "sql": "SELECT name FROM faculty f WHERE EXISTS (SELECT 1 FROM courses c WHERE c.faculty_id = f.faculty_id);"
+    },
+    {
+        "id": 38,
+        "question": "Find students who are not enrolled in any course using NOT EXISTS.",
+        "sql": "SELECT s.name FROM students s WHERE NOT EXISTS (SELECT 1 FROM enrollments e WHERE e.student_id = s.student_id);"
+    },
+    {
+        "id": 39,
+        "question": "Find courses having more enrollments than the average number of enrollments per course.",
+        "sql": "SELECT c.course_name, COUNT(e.enrollment_id) AS enrollment_count FROM courses c LEFT JOIN enrollments e ON c.course_id = e.course_id GROUP BY c.course_id, c.course_name HAVING COUNT(e.enrollment_id) > (SELECT AVG(enrollment_count) FROM (SELECT COUNT(*) AS enrollment_count FROM enrollments GROUP BY course_id));"
+    },
+    {
+        "id": 40,
+        "question": "Find the student or students with the second highest distinct CGPA.",
+        "sql": "SELECT name, cgpa FROM students WHERE cgpa = (SELECT MAX(cgpa) FROM students WHERE cgpa < (SELECT MAX(cgpa) FROM students));"
+    },
+    {
+        "id": 41,
+        "question": "Find students who are enrolled in every course taught by a particular faculty member with faculty ID 1.",
+        "sql": "SELECT s.name FROM students s WHERE NOT EXISTS (SELECT 1 FROM courses c WHERE c.faculty_id = 1 AND NOT EXISTS (SELECT 1 FROM enrollments e WHERE e.student_id = s.student_id AND e.course_id = c.course_id));"
+    },
+    {
+        "id": 42,
+        "question": "Find the branches whose average CGPA is greater than the overall average CGPA using a CTE.",
+        "sql": "WITH branch_avg AS (SELECT branch, AVG(cgpa) AS avg_cgpa FROM students GROUP BY branch), overall_avg AS (SELECT AVG(cgpa) AS avg_cgpa FROM students) SELECT b.branch, b.avg_cgpa FROM branch_avg b CROSS JOIN overall_avg o WHERE b.avg_cgpa > o.avg_cgpa;"
+    },
+    {
+        "id": 43,
+        "question": "Display every student and their branch average CGPA using a CTE.",
+        "sql": "WITH branch_avg AS (SELECT branch, AVG(cgpa) AS avg_cgpa FROM students GROUP BY branch) SELECT s.name, s.branch, s.cgpa, b.avg_cgpa FROM students s JOIN branch_avg b ON s.branch = b.branch;"
+    },
+    {
+        "id": 44,
+        "question": "Find branches that have more than two students using a CTE.",
+        "sql": "WITH branch_count AS (SELECT branch, COUNT(*) AS total_students FROM students GROUP BY branch) SELECT branch, total_students FROM branch_count WHERE total_students > 2;"
+    },
+    {
+        "id": 45,
+        "question": "Find the highest CGPA student in each branch using a CTE.",
+        "sql": "WITH branch_max AS (SELECT branch, MAX(cgpa) AS max_cgpa FROM students GROUP BY branch) SELECT s.name, s.branch, s.cgpa FROM students s JOIN branch_max b ON s.branch = b.branch AND s.cgpa = b.max_cgpa;"
+    },
+    {
+        "id": 46,
+        "question": "Use two CTEs to find courses whose enrollment count is above the average enrollment count.",
+        "sql": "WITH course_counts AS (SELECT c.course_id, c.course_name, COUNT(e.enrollment_id) AS total_enrollments FROM courses c LEFT JOIN enrollments e ON c.course_id = e.course_id GROUP BY c.course_id, c.course_name), average_count AS (SELECT AVG(total_enrollments) AS avg_enrollments FROM course_counts) SELECT cc.course_name, cc.total_enrollments FROM course_counts cc CROSS JOIN average_count ac WHERE cc.total_enrollments > ac.avg_enrollments;"
+    },
+    {
+        "id": 47,
+        "question": "Create a recursive CTE that generates numbers from one to ten.",
+        "sql": "WITH RECURSIVE numbers(n) AS (SELECT 1 UNION ALL SELECT n + 1 FROM numbers WHERE n < 10) SELECT n FROM numbers;"
+    },
+    {
+        "id": 48,
+        "question": "Find students whose CGPA is above their branch average using a CTE and a join.",
+        "sql": "WITH branch_avg AS (SELECT branch, AVG(cgpa) AS avg_cgpa FROM students GROUP BY branch) SELECT s.name, s.branch, s.cgpa FROM students s JOIN branch_avg b ON s.branch = b.branch WHERE s.cgpa > b.avg_cgpa;"
+    },
+    {
+        "id": 49,
+        "question": "Calculate the average CGPA of students enrolled in each course using a CTE.",
+        "sql": "WITH course_students AS (SELECT c.course_id, c.course_name, s.cgpa FROM courses c JOIN enrollments e ON c.course_id = e.course_id JOIN students s ON e.student_id = s.student_id) SELECT course_name, AVG(cgpa) AS average_cgpa FROM course_students GROUP BY course_id, course_name;"
+    },
+    {
+        "id": 50,
+        "question": "Find faculty members whose courses have a total enrollment greater than five.",
+        "sql": "WITH faculty_enrollments AS (SELECT f.faculty_id, f.name, COUNT(e.enrollment_id) AS total_enrollments FROM faculty f LEFT JOIN courses c ON f.faculty_id = c.faculty_id LEFT JOIN enrollments e ON c.course_id = e.course_id GROUP BY f.faculty_id, f.name) SELECT name, total_enrollments FROM faculty_enrollments WHERE total_enrollments > 5;"
+    },
+    {
+        "id": 51,
+        "question": "Rank all students by CGPA from highest to lowest.",
+        "sql": "SELECT name, cgpa, RANK() OVER (ORDER BY cgpa DESC) AS student_rank FROM students;"
+    },
+    {
+        "id": 52,
+        "question": "Rank students within each branch according to CGPA.",
+        "sql": "SELECT name, branch, cgpa, DENSE_RANK() OVER (PARTITION BY branch ORDER BY cgpa DESC) AS branch_rank FROM students;"
+    },
+    {
+        "id": 53,
+        "question": "Display each student's CGPA and the average CGPA of their branch.",
+        "sql": "SELECT name, branch, cgpa, AVG(cgpa) OVER (PARTITION BY branch) AS branch_average FROM students;"
+    },
+    {
+        "id": 54,
+        "question": "Display each student's CGPA alongside the previous student's CGPA ordered by student ID.",
+        "sql": "SELECT name, cgpa, LAG(cgpa) OVER (ORDER BY student_id) AS previous_cgpa FROM students;"
+    },
+    {
+        "id": 55,
+        "question": "Show each student's CGPA alongside the next student's CGPA ordered by student ID.",
+        "sql": "SELECT name, cgpa, LEAD(cgpa) OVER (ORDER BY student_id) AS next_cgpa FROM students;"
+    },
+    {
+        "id": 56,
+        "question": "Calculate a running total of CGPA ordered by student ID.",
+        "sql": "SELECT name, cgpa, SUM(cgpa) OVER (ORDER BY student_id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS running_total FROM students;"
+    },
+    {
+        "id": 57,
+        "question": "Assign a unique row number to every student ordered by CGPA from highest to lowest.",
+        "sql": "SELECT name, cgpa, ROW_NUMBER() OVER (ORDER BY cgpa DESC, student_id) AS row_num FROM students;"
+    },
+    {
+        "id": 58,
+        "question": "Find the highest CGPA student in every branch using a window function.",
+        "sql": "WITH ranked_students AS (SELECT name, branch, cgpa, RANK() OVER (PARTITION BY branch ORDER BY cgpa DESC) AS branch_rank FROM students) SELECT name, branch, cgpa FROM ranked_students WHERE branch_rank = 1;"
+    },
+    {
+        "id": 59,
+        "question": "Find the top two students in each branch based on CGPA.",
+        "sql": "WITH ranked_students AS (SELECT name, branch, cgpa, ROW_NUMBER() OVER (PARTITION BY branch ORDER BY cgpa DESC, student_id) AS position FROM students) SELECT name, branch, cgpa FROM ranked_students WHERE position <= 2;"
+    },
+    {
+        "id": 60,
+        "question": "Calculate the difference between each student's CGPA and their branch average.",
+        "sql": "SELECT name, branch, cgpa, cgpa - AVG(cgpa) OVER (PARTITION BY branch) AS difference_from_average FROM students;"
+    },
+    {
+        "id": 61,
+        "question": "Find the course with the highest number of enrolled students.",
+        "sql": "WITH course_counts AS (SELECT c.course_id, c.course_name, COUNT(e.enrollment_id) AS total FROM courses c LEFT JOIN enrollments e ON c.course_id = e.course_id GROUP BY c.course_id, c.course_name), ranked_courses AS (SELECT course_name, total, RANK() OVER (ORDER BY total DESC) AS course_rank FROM course_counts) SELECT course_name, total FROM ranked_courses WHERE course_rank = 1;"
+    },
+    {
+        "id": 62,
+        "question": "Find branches where the highest CGPA is greater than nine and display their average CGPA.",
+        "sql": "WITH branch_stats AS (SELECT branch, MAX(cgpa) AS highest_cgpa, AVG(cgpa) AS average_cgpa FROM students GROUP BY branch) SELECT branch, highest_cgpa, average_cgpa FROM branch_stats WHERE highest_cgpa > 9;"
+    },
+    {
+        "id": 63,
+        "question": "Find students who have enrolled in courses from at least two different faculty members.",
+        "sql": "SELECT s.name, COUNT(DISTINCT c.faculty_id) AS faculty_count FROM students s JOIN enrollments e ON s.student_id = e.student_id JOIN courses c ON e.course_id = c.course_id GROUP BY s.student_id, s.name HAVING COUNT(DISTINCT c.faculty_id) >= 2;"
+    },
+    {
+        "id": 64,
+        "question": "Find the average CGPA for each branch and rank the branches by their average CGPA.",
+        "sql": "WITH branch_avg AS (SELECT branch, AVG(cgpa) AS avg_cgpa FROM students GROUP BY branch) SELECT branch, avg_cgpa, DENSE_RANK() OVER (ORDER BY avg_cgpa DESC) AS branch_rank FROM branch_avg;"
+    },
+    {
+        "id": 65,
+        "question": "Find students whose CGPA is greater than the average CGPA of students enrolled in the same courses.",
+        "sql": "SELECT DISTINCT s.name, s.cgpa FROM students s JOIN enrollments e ON s.student_id = e.student_id WHERE s.cgpa > (SELECT AVG(s2.cgpa) FROM enrollments e2 JOIN students s2 ON e2.student_id = s2.student_id WHERE e2.course_id = e.course_id);"
+    },
+    {
+        "id": 66,
+        "question": "Find courses whose average enrolled student CGPA is above the overall student average CGPA.",
+        "sql": "WITH course_avg AS (SELECT c.course_id, c.course_name, AVG(s.cgpa) AS avg_cgpa FROM courses c JOIN enrollments e ON c.course_id = e.course_id JOIN students s ON e.student_id = s.student_id GROUP BY c.course_id, c.course_name), overall_avg AS (SELECT AVG(cgpa) AS avg_cgpa FROM students) SELECT ca.course_name, ca.avg_cgpa FROM course_avg ca CROSS JOIN overall_avg oa WHERE ca.avg_cgpa > oa.avg_cgpa;"
+    },
+    {
+        "id": 67,
+        "question": "Find the faculty member with the highest average CGPA among students enrolled in their courses.",
+        "sql": "WITH faculty_avg AS (SELECT f.faculty_id, f.name, AVG(s.cgpa) AS avg_cgpa FROM faculty f JOIN courses c ON f.faculty_id = c.faculty_id JOIN enrollments e ON c.course_id = e.course_id JOIN students s ON e.student_id = s.student_id GROUP BY f.faculty_id, f.name), ranked_faculty AS (SELECT name, avg_cgpa, RANK() OVER (ORDER BY avg_cgpa DESC) AS faculty_rank FROM faculty_avg) SELECT name, avg_cgpa FROM ranked_faculty WHERE faculty_rank = 1;"
+    },
+    {
+        "id": 68,
+        "question": "Find students who are enrolled in more courses than the average number of courses taken by students.",
+        "sql": "WITH student_counts AS (SELECT s.student_id, s.name, COUNT(e.course_id) AS course_count FROM students s LEFT JOIN enrollments e ON s.student_id = e.student_id GROUP BY s.student_id, s.name), average_count AS (SELECT AVG(course_count) AS avg_courses FROM student_counts) SELECT sc.name, sc.course_count FROM student_counts sc CROSS JOIN average_count ac WHERE sc.course_count > ac.avg_courses;"
+    },
+    {
+        "id": 69,
+        "question": "Find the top three courses by enrollment count and display their faculty members.",
+        "sql": "WITH course_counts AS (SELECT c.course_id, c.course_name, f.name AS faculty_name, COUNT(e.enrollment_id) AS total_enrollments FROM courses c LEFT JOIN faculty f ON c.faculty_id = f.faculty_id LEFT JOIN enrollments e ON c.course_id = e.course_id GROUP BY c.course_id, c.course_name, f.name), ranked_courses AS (SELECT *, ROW_NUMBER() OVER (ORDER BY total_enrollments DESC, course_id) AS position FROM course_counts) SELECT course_name, faculty_name, total_enrollments FROM ranked_courses WHERE position <= 3;"
+    },
+    {
+        "id": 70,
+        "question": "Find students whose CGPA is above their branch average and who are enrolled in at least two courses.",
+        "sql": "WITH branch_avg AS (SELECT branch, AVG(cgpa) AS avg_cgpa FROM students GROUP BY branch), student_courses AS (SELECT s.student_id, COUNT(e.course_id) AS course_count FROM students s JOIN enrollments e ON s.student_id = e.student_id GROUP BY s.student_id) SELECT s.name, s.branch, s.cgpa, sc.course_count FROM students s JOIN branch_avg b ON s.branch = b.branch JOIN student_courses sc ON s.student_id = sc.student_id WHERE s.cgpa > b.avg_cgpa AND sc.course_count >= 2;"
+    }
 ]
