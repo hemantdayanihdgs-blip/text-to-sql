@@ -1,13 +1,14 @@
-
 import sqlite3
-import os
+from pathlib import Path
 
-os.makedirs("database", exist_ok=True)
+BASE_DIR = Path(__file__).resolve().parent
+DATABASE_DIR = BASE_DIR / "database"
+DATABASE_PATH = DATABASE_DIR / "college.db"
 
-connection = sqlite3.connect("database/college.db")
+DATABASE_DIR.mkdir(parents=True, exist_ok=True)
 
+connection = sqlite3.connect(DATABASE_PATH)
 cursor = connection.cursor()
-
 cursor.execute("PRAGMA foreign_keys = ON")
 
 cursor.execute("""
@@ -98,37 +99,18 @@ enrollments = [
     (15, 108, 302, 7, "A")
 ]
 
-cursor.executemany(
-    "INSERT OR IGNORE INTO students VALUES (?, ?, ?, ?, ?)",
-    students
-)
-
-cursor.executemany(
-    "INSERT OR IGNORE INTO faculty VALUES (?, ?, ?, ?)",
-    faculty
-)
-
-cursor.executemany(
-    "INSERT OR IGNORE INTO courses VALUES (?, ?, ?, ?)",
-    courses
-)
-
-cursor.executemany(
-    "INSERT OR IGNORE INTO enrollments VALUES (?, ?, ?, ?, ?)",
-    enrollments
-)
+cursor.executemany("INSERT OR IGNORE INTO students VALUES (?, ?, ?, ?, ?)", students)
+cursor.executemany("INSERT OR IGNORE INTO faculty VALUES (?, ?, ?, ?)", faculty)
+cursor.executemany("INSERT OR IGNORE INTO courses VALUES (?, ?, ?, ?)", courses)
+cursor.executemany("INSERT OR IGNORE INTO enrollments VALUES (?, ?, ?, ?, ?)", enrollments)
 
 connection.commit()
 
-print("DATABASE CREATED SUCCESSFULLY")
+print("DATABASE READY")
 
-tables = ["students", "faculty", "courses", "enrollments"]
-
-for table in tables:
+for table in ["students", "faculty", "courses", "enrollments"]:
     cursor.execute(f"SELECT COUNT(*) FROM {table}")
-    count = cursor.fetchone()[0]
-    print(f"{table}: {count} records")
+    print(f"{table}: {cursor.fetchone()[0]} records")
 
 connection.close()
-
 print("DATABASE CONNECTION CLOSED")
