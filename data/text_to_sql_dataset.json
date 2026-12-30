@@ -106,7 +106,7 @@
     },
     {
         "id": 22,
-        "question": "Show every student with the courses they are enrolled in.",
+        "question": "List students who are enrolled in courses, showing each student's name and course name.",
         "sql": "SELECT s.name, c.course_name FROM students s INNER JOIN enrollments e ON s.student_id = e.student_id INNER JOIN courses c ON e.course_id = c.course_id;"
     },
     {
@@ -136,7 +136,7 @@
     },
     {
         "id": 28,
-        "question": "Display each student's name, branch, course and semester.",
+        "question": "For each enrollment, display the student's name, branch, course and semester.",
         "sql": "SELECT s.name, s.branch, c.course_name, e.semester FROM students s JOIN enrollments e ON s.student_id = e.student_id JOIN courses c ON e.course_id = c.course_id;"
     },
     {
@@ -226,8 +226,8 @@
     },
     {
         "id": 46,
-        "question": "Use two CTEs to find courses whose enrollment count is above the average enrollment count.",
-        "sql": "WITH course_counts AS (SELECT c.course_id, c.course_name, COUNT(e.enrollment_id) AS total_enrollments FROM courses c LEFT JOIN enrollments e ON c.course_id = e.course_id GROUP BY c.course_id, c.course_name), average_count AS (SELECT AVG(total_enrollments) AS avg_enrollments FROM course_counts) SELECT cc.course_name, cc.total_enrollments FROM course_counts cc CROSS JOIN average_count ac WHERE cc.total_enrollments > ac.avg_enrollments;"
+        "question": "Use two CTEs to list courses with at least three credits and their enrollment counts.",
+        "sql": "WITH course_counts AS (SELECT c.course_id, c.course_name, c.credits, COUNT(e.enrollment_id) AS total_enrollments FROM courses c LEFT JOIN enrollments e ON c.course_id = e.course_id GROUP BY c.course_id, c.course_name, c.credits), qualifying_courses AS (SELECT course_id, course_name, total_enrollments FROM course_counts WHERE credits >= 3) SELECT course_name, total_enrollments FROM qualifying_courses ORDER BY course_name;"
     },
     {
         "id": 47,
@@ -321,7 +321,7 @@
     },
     {
         "id": 65,
-        "question": "Find students whose CGPA is greater than the average CGPA of students enrolled in the same courses.",
+        "question": "Find students whose CGPA is greater than the average CGPA of students enrolled in at least one of the same courses.",
         "sql": "SELECT DISTINCT s.name, s.cgpa FROM students s JOIN enrollments e ON s.student_id = e.student_id WHERE s.cgpa > (SELECT AVG(s2.cgpa) FROM enrollments e2 JOIN students s2 ON e2.student_id = s2.student_id WHERE e2.course_id = e.course_id);"
     },
     {
@@ -331,7 +331,7 @@
     },
     {
         "id": 67,
-        "question": "Find the faculty member with the highest average CGPA among students enrolled in their courses.",
+        "question": "Find the faculty member with the highest enrollment-weighted average CGPA across their courses, counting each student once per course enrollment.",
         "sql": "WITH faculty_avg AS (SELECT f.faculty_id, f.name, AVG(s.cgpa) AS avg_cgpa FROM faculty f JOIN courses c ON f.faculty_id = c.faculty_id JOIN enrollments e ON c.course_id = e.course_id JOIN students s ON e.student_id = s.student_id GROUP BY f.faculty_id, f.name), ranked_faculty AS (SELECT name, avg_cgpa, RANK() OVER (ORDER BY avg_cgpa DESC) AS faculty_rank FROM faculty_avg) SELECT name, avg_cgpa FROM ranked_faculty WHERE faculty_rank = 1;"
     },
     {
