@@ -62,7 +62,8 @@ students = [
     (107, "Karan", "IT", 3, 7.5),
     (108, "Priya", "CSE", 4, 9.5),
     (109, "Rohan", "ECE", 2, 8.7),
-    (110, "Sneha", "IT", 3, 9.0)
+    (110, "Sneha", "IT", 3, 9.0),
+    (111, "Kabir", "ECE", 2, 8.1)
 ]
 
 faculty = [
@@ -78,7 +79,8 @@ courses = [
     (303, "Digital Electronics", 4, 202),
     (304, "Python Programming", 3, 203),
     (305, "Data Structures", 4, 204),
-    (306, "Operating Systems", 4, 204)
+    (306, "Operating Systems", 4, 204),
+    (307, "Unused Elective", 3, 203)
 ]
 
 enrollments = [
