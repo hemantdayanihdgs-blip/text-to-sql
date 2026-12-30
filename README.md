@@ -1,120 +1,193 @@
-# Text-to-SQL
+# Text-to-SQL: Beginner Project Guide
 
-A learning and engineering project exploring how natural-language questions can be mapped to SQL queries and executed against a relational database. Learning materials are organized by week, while the runnable baseline and shared resources remain at the repository root.
+## What are we building?
 
-## Progress
-- Week 1: Python, Git, SQL fundamentals and SQLite completed.
-- Week 2: Advanced SQL, dataset validation, execution evaluation and retrieval robustness completed.
-- Week 3: PyTorch and neural-network foundations completed locally. Corrected validation-based experiments are available in `week3/`.
-- Weeks 4–12: Upcoming.
+Text-to-SQL means converting a question written in ordinary language into a SQL query that a database can execute.
 
-## Current baseline
-The prototype uses a predefined JSON question-to-SQL dataset. It normalizes user input, searches for a sufficiently similar stored question with Python's `difflib`, retrieves the associated SQL and executes it against SQLite. This is a dataset-retrieval baseline, not yet a semantic language model or dynamic SQL generator.
+Example:
 
-## Repository structure
-```text
-text-to-sql/
-├── week1/
-├── week2/
-├── week3/
-│   ├── README.md
-│   ├── week3_day1.py
-│   ├── week3_day1_aggregation.py
-│   ├── week3_day1_final.py
-│   ├── week3_day1_operations.py
-│   ├── week3_day2_final.py
-│   ├── week3_day3.py
-│   ├── week3_day4.py
-│   ├── week3_day5_networksample.py
-│   ├── week3_day5_neuralnetwork.py
-│   ├── week3_day6_test.py
-│   ├── week3_day7_final.py
-│   ├── day7_experiments.py
-│   └── results.md
-├── data/text_to_sql_dataset.json
-├── database/college.db
-├── tests/
-│   ├── baseline_robustness.py
-│   ├── test_dataset_edge_cases.py
-│   └── test_score.py
-├── create_database.py
-├── db.py
-├── day7_demo.py
-├── evaluate_dataset.py
-├── score.py
-├── validate_dataset.py
-├── failure_log.md
-└── results.md
+- Question: Show CSE students whose CGPA is above 8.5.
+- SQL: SELECT name FROM students WHERE branch = 'CSE' AND cgpa > 8.5;
+
+The intended system should understand the question, identify relevant database tables and columns, generate SQL, check it for safety, execute it and explain the result. Some of these stages are future goals, not completed features.
+
+## Intended system architecture
+
+```mermaid
+flowchart TD
+ A[User question] --> B[Understand intent and constraints]
+ B --> C[Retrieve relevant schema]
+ C --> D[Generate SQL]
+ D --> E[Validate safety]
+ E -->|Safe| F[Execute read-only query]
+ E -->|Unsafe| X[Reject]
+ F -->|Error| G[Prepare correction context]
+ G --> H[Retry, maximum two times]
+ H --> F
+ F -->|Success| I[Format result]
+ I --> J[Return table, explanation or chart]
 ```
 
-## Database
-The SQLite database contains `students`, `faculty`, `courses` and `enrollments`. Foreign-key relationships connect courses to faculty and enrollments to students and courses.
+**Intent** means what the user wants done, such as count, filter, rank or average. **Schema retrieval** means finding the relevant database structure. **SQL generation** means writing a query. **Validation** checks whether a query is allowed. **Read-only execution** means retrieving data without modifying the database. **Retry** means attempting a correction after an execution error, within a fixed limit.
 
-## Setup
-```powershell
-git clone https://github.com/hemantdayanihdgs-blip/text-to-sql.git
-cd text-to-sql
+## What the current baseline actually does
+
+The current baseline is simpler. It uses a JSON file containing stored natural-language questions and SQL queries. Python's difflib searches for a similar stored question and retrieves its SQL.
+
+```mermaid
+flowchart TD
+ A[User question] --> B[Normalize text]
+ B --> C[Compare with stored questions]
+ C --> D{Similar match?}
+ D -->|Yes| E[Retrieve stored SQL]
+ D -->|No| F[No match]
+ E --> G[Execute against SQLite]
+ G --> H[Display result]
 ```
 
-The SQL baseline uses Python's standard library and SQLite. Week 3 requires PyTorch in the active Python environment.
+This is a **retrieval baseline**, not a trained language model and not a dynamic SQL generator. A **false positive** occurs when it chooses the wrong stored query and returns a plausible but incorrect answer. Unsupported questions should be rejected rather than guessed.
 
-## Run the baseline
-```powershell
-python day7_demo.py
-python validate_dataset.py
-python evaluate_dataset.py
-python tests/baseline_robustness.py
+## Database concepts
+
+| Term | Beginner meaning | Project example |
+|---|---|---|
+| Database | Organized collection of data | college.db |
+| Relational database | Data stored in connected tables | College database |
+| Table | Rows and columns about one type of thing | students |
+| Row / record | One item in a table | One student |
+| Column / field | One property | cgpa |
+| Primary key (PK) | Unique row identifier | students.student_id |
+| Foreign key (FK) | Reference to another table's key | enrollments.student_id |
+| Schema | Tables, columns, types and relationships | Used to construct valid SQL |
+| NULL | Missing or unknown value | Missing joined course |
+| JOIN | Combines related rows | Students with enrollments |
+| Query | Instruction sent to the database | SELECT statement |
+| Result set | Rows returned by a query | Answer table |
+
+### Database relationship diagram
+
+```mermaid
+erDiagram
+ STUDENTS ||--o{ ENROLLMENTS : has
+ COURSES ||--o{ ENROLLMENTS : includes
+ FACULTY ||--o{ COURSES : teaches
 ```
 
-Execution success does not prove semantic correctness. The evaluator checks whether SQL executes against the current schema, not whether its result matches the user's intended meaning.
+The project tables are students(student_id, name, branch, year, cgpa), faculty(faculty_id, name, department, experience), courses(course_id, course_name, credits, faculty_id) and enrollments(enrollment_id, student_id, course_id, semester, grade). An enrollment connects a student to a course.
 
-## Compare SQL results
-`score.py` compares a candidate query's result with a trusted reference query. By default it compares rows without requiring the same row order while preserving duplicate rows. Set `order_sensitive=True` when ordering is part of the expected behaviour.
+## Python and Git vocabulary
 
-Run scorer tests:
-```powershell
-python -m unittest discover -s tests -p "test_*.py" -v
+| Term | Meaning |
+|---|---|
+| Python script | A saved file ending in .py |
+| Variable | Named storage for a value |
+| Data type | Kind of value, such as integer, string or Boolean |
+| Function | Reusable block of instructions |
+| Module | Python file that can be imported |
+| Library | Reusable code package |
+| Virtual environment | Isolated Python package environment |
+| Git | Version-control system that records changes |
+| GitHub | Hosted Git repository platform |
+| Commit | Saved snapshot of tracked changes |
+| Branch | Separate line of development |
+| Fetch | Download remote history without integrating it |
+| Pull | Fetch and integrate remote changes |
+| README | Project guide and instructions |
+| Test | Code that checks expected behaviour |
+| Regression | Previously working behaviour breaks after a change |
+
+### Git workflow
+
+```mermaid
+flowchart LR
+ A[Edit files] --> B[git status]
+ B --> C[git add]
+ C --> D[git commit]
+ D --> E[git push]
+ E --> F[GitHub]
+ F --> G[git fetch]
+ G --> H[Review and pull or merge]
 ```
 
-The scorer is a result-equivalence component, not a complete semantic judge. It cannot determine whether the reference SQL itself correctly represents the natural-language question. Reference queries must be reviewed and trusted.
+Check git status before syncing. Do not use force-push or destructive reset commands to resolve unexplained branch differences.
 
-## Run weekly learning scripts
-Week 1:
-```powershell
-python week1/day4_queries.py
-python week1/day5_aggregates.py
+## Evaluation terms
+
+| Metric | What it tells us |
+|---|---|
+| Execution success | Did SQL run without an execution error? |
+| Result equivalence | Did candidate SQL return the same results as trusted reference SQL? |
+| Retrieval accuracy | Did the baseline retrieve the intended stored example? |
+| Unsupported rejection | Did the system reject questions it cannot answer? |
+| Latency | How long did processing take? |
+
+Execution success is not semantic correctness. Valid SQL can still use the wrong filter, join or aggregation.
+
+```mermaid
+flowchart TD
+ A[Question] --> B[Trusted reference SQL]
+ A --> C[Candidate SQL]
+ B --> D[Reference result]
+ C --> E[Candidate result]
+ D --> F[Compare rows and duplicates]
+ E --> F
+ F --> G[Equivalent or different]
 ```
 
-Week 2:
-```powershell
-python week2/day8_joins.py
-python week2/day9_advanced_joins.py
-python week2/day10_multi_table_joins.py
-python week2/day11_subqueries.py
-python week2/day12_ctes.py
-python week2/day13_window_functions.py
-```
+The repository's score.py compares query results. It preserves duplicate rows and ignores row order by default; order-sensitive comparison can be enabled. It is not a complete semantic judge and depends on reviewed reference SQL.
 
-Week 3:
-```powershell
-python week3/week3_day6_test.py
-python week3/week3_day7_final.py
-python week3/day7_experiments.py
-```
+## Safety terms
 
-Generated PyTorch weight files such as `.pth` are ignored by Git. Re-run the training script to regenerate them.
+- **Read-only connection:** opens a database without normal write access.
+- **SQLite authorizer:** callback that can allow or deny database operations.
+- **Allowlist:** explicit list of permitted operations.
+- **SQL injection:** untrusted input changes a SQL statement's meaning.
+- **Least privilege:** grant only the permissions a component needs.
+- **Resource limit:** cap time or work to prevent runaway queries.
 
-## Evaluation records
-- `failure_log.md`: engineering failures and follow-up actions.
-- `results.md`: baseline evaluation history.
-- `week3/results.md`: user-reported original PyTorch mini-project metrics.
+db.py uses a read-only SQLite URI and an authorizer. This is useful layered protection, not a complete production security guarantee. Later hardening must consider query timeouts, resource limits, permitted functions and tables, and safe error handling.
+
+## Repository map
+
+    text-to-sql/
+    ├── week1/                  # Python, Git, SQL and SQLite foundations
+    ├── week2/                  # Advanced SQL and evaluation
+    ├── week3/                  # PyTorch and neural-network foundations
+    ├── data/                   # Natural-language / SQL dataset
+    ├── database/               # SQLite database
+    ├── tests/                  # Automated checks
+    ├── db.py                   # Shared read-only database connection
+    ├── day7_demo.py            # Retrieval baseline demonstration
+    ├── evaluate_dataset.py     # SQL execution evaluation
+    ├── validate_dataset.py     # Dataset validation
+    ├── score.py                # SQL result comparison
+    ├── failure_log.md          # Engineering failures and fixes
+    └── results.md              # Evaluation history
+
+## Run and test the current project
+
+Run from the repository root in the activated project environment.
+
+    python day7_demo.py
+    python validate_dataset.py
+    python evaluate_dataset.py
+    python tests/baseline_robustness.py
+    python -m unittest discover -s tests -p "test_*.py" -v
+
+Week 3 requires PyTorch:
+
+    python week3/week3_day6_test.py
+    python week3/day7_experiments.py
+
+A script running without an exception does not prove its logic is correct. Inspect output and run tests.
 
 ## Roadmap
+
 | Week | Focus | Status |
 |---|---|---|
-| 1 | Python, Git, SQL and SQLite | Completed |
-| 2 | Advanced SQL and evaluation | Completed |
-| 3 | PyTorch and neural networks | Learning sequence completed; experiment corrections added |
+| 1 | Python, Git, SQL basics and SQLite | Completed |
+| 2 | Joins, subqueries, CTEs, window functions and evaluation | Completed |
+| 3 | PyTorch tensors, autograd, neural networks and training | Learning sequence completed; corrected experiments recorded |
 | 4 | NLP, tokens, embeddings, attention and Transformers | Upcoming |
 | 5 | Prompting, evaluation and Spider dataset | Upcoming |
 | 6 | Fine-tuning and LoRA | Upcoming |
@@ -124,3 +197,5 @@ Generated PyTorch weight files such as `.pth` are ignored by Git. Re-run the tra
 | 10 | Error analysis and ablation experiments | Upcoming |
 | 11 | FastAPI, Streamlit and Docker | Upcoming |
 | 12 | Report, demo and presentation | Upcoming |
+
+Only completed work and measured results should be marked completed. Future topics are plans, not implemented features.
