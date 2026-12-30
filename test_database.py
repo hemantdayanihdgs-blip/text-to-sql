@@ -1,25 +1,20 @@
-"""verify the query works or no"""
+from db import get_readonly_connection
 
-import sqlite3
-
-connection = sqlite3.connect("database/college.db")
+connection = get_readonly_connection()
 cursor = connection.cursor()
 
 cursor.execute("SELECT * FROM students")
-
 students = cursor.fetchall()
 
 print("ALL STUDENTS")
-
 for student in students:
     print(student)
 
-print("\nSTUDENTS FROM IT DEPT")
-
+print("\nSTUDENTS FROM CSE WITH CGPA ABOVE 8.0")
 cursor.execute("""
 SELECT name, cgpa
 FROM students
-WHERE branch='CSE' AND cgpa > 8.0
+WHERE branch = 'CSE' AND cgpa > 8.0
 ORDER BY cgpa DESC
 LIMIT 2
 """)
