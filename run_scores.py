@@ -1,4 +1,5 @@
 import json
+import re
 from pathlib import Path
 from difflib import get_close_matches
 from db import get_readonly_connection
@@ -9,7 +10,9 @@ DATASET_PATH = BASE_DIR / "data" / "text_to_sql_dataset.json"
 CASES_PATH = BASE_DIR / "tests" / "baseline_score_cases.json"
 
 def normalize(text):
-    return " ".join(text.lower().split())
+    text = text.lower()
+    text = re.sub(r"[^\\w\\s]", "", text)
+    return " ".join(text.split())
 
 def main():
     with open(DATASET_PATH, "r", encoding="utf-8") as file:
@@ -78,7 +81,9 @@ def main():
     print("Correct:", correct)
     print("Wrong:", wrong)
     print("No match:", no_match)
-    print("Correct-answer percentage:", round(correct / total * 100, 2) if total else 0, "%")
+    print("Supported questions:", supported)
+    print("Supported answer accuracy:", round((correct - rejected) / supported * 100, 2) if supported else 0, "%")
+    print("Overall benchmark success rate:", round(correct / total * 100, 2) if total else 0, "%")
     print("\n========== UNSUPPORTED INPUTS ==========")
     print("Unsupported inputs:", unsupported)
     print("Correctly rejected:", rejected)
