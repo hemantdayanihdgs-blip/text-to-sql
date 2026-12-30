@@ -22,15 +22,35 @@ def main():
     correct = 0
     wrong = 0
     no_match = 0
+    supported = 0
+    unsupported = 0
+    rejected = 0
+    false_positives = 0
 
     try:
         for index, case in enumerate(cases, start=1):
             question = normalize(case["question"])
             matches = get_close_matches(question, list(question_map), n=1, cutoff=0.75)
+            should_reject = case.get("should_reject", False)
 
+            if should_reject:
+                unsupported += 1
+                if not matches:
+                    correct += 1
+                    rejected += 1
+                    print(f"{index}. CORRECTLY REJECTED | {case['question']}")
+                else:
+                    wrong += 1
+                    false_positives += 1
+                    candidate = question_map[matches[0]]
+                    print(f"{index}. FALSE POSITIVE | matched dataset ID {candidate['id']} | {case['question']}")
+                continue
+
+            supported += 1
             if not matches:
                 no_match += 1
-                print(f"{index}. NO MATCH | {case['question']}")
+                wrong += 1
+                print(f"{index}. NO MATCH (counted wrong) | {case['question']}")
                 continue
 
             candidate = question_map[matches[0]]
@@ -43,13 +63,10 @@ def main():
 
             if result["match"]:
                 correct += 1
-                status = "CORRECT"
+                print(f"{index}. CORRECT | matched dataset ID {candidate['id']} | {case['question']}")
             else:
                 wrong += 1
-                status = "WRONG"
-
-            print(f"{index}. {status} | matched dataset ID {candidate['id']} | {case['question']}")
-            if not result["match"]:
+                print(f"{index}. WRONG | matched dataset ID {candidate['id']} | {case['question']}")
                 print("   " + result["reason"])
 
     finally:
@@ -62,6 +79,11 @@ def main():
     print("Wrong:", wrong)
     print("No match:", no_match)
     print("Correct-answer percentage:", round(correct / total * 100, 2) if total else 0, "%")
+    print("\n========== UNSUPPORTED INPUTS ==========")
+    print("Unsupported inputs:", unsupported)
+    print("Correctly rejected:", rejected)
+    print("False positives:", false_positives)
+    print("Unsupported rejection rate:", round(rejected / unsupported * 100, 2) if unsupported else 0, "%")
 
 if __name__ == "__main__":
     main()
