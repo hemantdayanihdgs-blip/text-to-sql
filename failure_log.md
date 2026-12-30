@@ -313,3 +313,56 @@ The reported 24-input demo run returned 10 correct answers, 12 wrong answers and
 
 ### Interpretation
 The 24-input result is a reported baseline observation, not a result independently reproduced by the scorer in this commit. The 24 original prompts and their trusted reference SQL are needed to reproduce it with `run_scores.py`.
+
+## FL-017: Baseline scorer normalization regex corrupted question text
+
+**Stage:** Week 3 corrected baseline evaluation  
+**Component:** `run_scores.py` question normalization  
+**Status:** Fixed; corrected run recorded
+
+### Observation
+
+The scorer's normalization expression was previously saved as:
+
+```python
+re.sub(r"[^\\w\\s]", "", text)
+```
+
+That character class did not express the intended rule for retaining word characters and whitespace. It could remove valid characters from normalized questions, causing retrieval comparisons to fail for reasons unrelated to the retrieval method itself.
+
+### Resolution
+
+Corrected the expression to:
+
+```python
+re.sub(r"[^\w\s]", "", text)
+```
+
+The corrected file was committed to the repository, pulled locally, and the user reran `python run_scores.py`.
+
+### Corrected-run observation
+
+- Total benchmark inputs: 20
+- Correct overall: 5
+- Wrong overall: 15
+- No match: 15
+- Supported questions: 16
+- Correct supported answers: 1
+- Supported answer accuracy: 6.25%
+- Unsupported questions: 4
+- Correctly rejected unsupported inputs: 4
+- Unsupported rejection rate: 100%
+- False positives: 0
+- Overall benchmark success rate: 25.0%
+
+The one correctly answered supported question was “Show courses with at least three credits,” matching dataset ID 17. The other 15 supported questions received no match. All four unsupported questions were correctly rejected.
+
+### Interpretation
+
+The corrected run is the clean result to retain for this 20-case scorer benchmark. It shows low supported-question coverage and perfect rejection on this small unsupported set. It does not demonstrate semantic Text-to-SQL generation; the current system remains a fuzzy retrieval baseline.
+
+### Prevention
+
+1. Keep the normalization function identical between the demo and scorer.
+2. Add unit tests for punctuation removal, whitespace normalization, and preservation of letters, digits, and underscores.
+3. Rerun the fixed benchmark after normalization changes and record the exact test-set version.
