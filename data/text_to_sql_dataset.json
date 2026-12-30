@@ -255,67 +255,67 @@
     {
         "id": 51,
         "question": "Rank all students by CGPA from highest to lowest.",
-        "sql": "SELECT name, cgpa, RANK() OVER (ORDER BY cgpa DESC) AS student_rank FROM students;",
+        "sql": "SELECT name, cgpa, RANK() OVER (ORDER BY cgpa DESC) AS student_rank FROM students ORDER BY cgpa DESC, student_id;",
         "ordered": true
     },
     {
         "id": 52,
         "question": "Rank students within each branch according to CGPA.",
-        "sql": "SELECT name, branch, cgpa, DENSE_RANK() OVER (PARTITION BY branch ORDER BY cgpa DESC) AS branch_rank FROM students;",
+        "sql": "SELECT name, branch, cgpa, DENSE_RANK() OVER (PARTITION BY branch ORDER BY cgpa DESC) AS branch_rank FROM students ORDER BY branch, cgpa DESC, student_id;",
         "ordered": true
     },
     {
         "id": 53,
         "question": "Display each student's CGPA and the average CGPA of their branch.",
-        "sql": "SELECT name, branch, cgpa, AVG(cgpa) OVER (PARTITION BY branch) AS branch_average FROM students;",
+        "sql": "SELECT name, branch, cgpa, AVG(cgpa) OVER (PARTITION BY branch) AS branch_average FROM students ORDER BY branch, cgpa DESC, student_id;",
         "ordered": true
     },
     {
         "id": 54,
         "question": "Display each student's CGPA alongside the previous student's CGPA ordered by student ID.",
-        "sql": "SELECT name, cgpa, LAG(cgpa) OVER (ORDER BY student_id) AS previous_cgpa FROM students;",
+        "sql": "SELECT name, cgpa, LAG(cgpa) OVER (ORDER BY student_id) AS previous_cgpa FROM students ORDER BY student_id;",
         "ordered": true
     },
     {
         "id": 55,
         "question": "Show each student's CGPA alongside the next student's CGPA ordered by student ID.",
-        "sql": "SELECT name, cgpa, LEAD(cgpa) OVER (ORDER BY student_id) AS next_cgpa FROM students;",
+        "sql": "SELECT name, cgpa, LEAD(cgpa) OVER (ORDER BY student_id) AS next_cgpa FROM students ORDER BY student_id;",
         "ordered": true
     },
     {
         "id": 56,
         "question": "Calculate a running total of CGPA ordered by student ID.",
-        "sql": "SELECT name, cgpa, SUM(cgpa) OVER (ORDER BY student_id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS running_total FROM students;",
+        "sql": "SELECT name, cgpa, SUM(cgpa) OVER (ORDER BY student_id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS running_total FROM students ORDER BY student_id;",
         "ordered": true
     },
     {
         "id": 57,
         "question": "Assign a unique row number to every student ordered by CGPA from highest to lowest.",
-        "sql": "SELECT name, cgpa, ROW_NUMBER() OVER (ORDER BY cgpa DESC, student_id) AS row_num FROM students;",
+        "sql": "SELECT name, cgpa, ROW_NUMBER() OVER (ORDER BY cgpa DESC, student_id) AS row_num FROM students ORDER BY cgpa DESC, student_id;",
         "ordered": true
     },
     {
         "id": 58,
         "question": "Find the highest CGPA student in every branch using a window function.",
-        "sql": "WITH ranked_students AS (SELECT name, branch, cgpa, RANK() OVER (PARTITION BY branch ORDER BY cgpa DESC) AS branch_rank FROM students) SELECT name, branch, cgpa FROM ranked_students WHERE branch_rank = 1;",
+        "sql": "WITH ranked_students AS (SELECT name, branch, cgpa, RANK() OVER (PARTITION BY branch ORDER BY cgpa DESC) AS branch_rank FROM students) SELECT name, branch, cgpa FROM ranked_students WHERE branch_rank = 1 ORDER BY branch, cgpa DESC, name;",
         "ordered": true
     },
     {
         "id": 59,
         "question": "Find the top two students in each branch based on CGPA.",
-        "sql": "WITH ranked_students AS (SELECT name, branch, cgpa, ROW_NUMBER() OVER (PARTITION BY branch ORDER BY cgpa DESC, student_id) AS position FROM students) SELECT name, branch, cgpa FROM ranked_students WHERE position <= 2;",
+        "sql": "WITH ranked_students AS (SELECT name, branch, cgpa, ROW_NUMBER() OVER (PARTITION BY branch ORDER BY cgpa DESC, student_id) AS position FROM students) SELECT name, branch, cgpa FROM ranked_students WHERE position <= 2 ORDER BY branch, cgpa DESC, name;",
         "ordered": true
     },
     {
         "id": 60,
         "question": "Calculate the difference between each student's CGPA and their branch average.",
-        "sql": "SELECT name, branch, cgpa, cgpa - AVG(cgpa) OVER (PARTITION BY branch) AS difference_from_average FROM students;",
+        "sql": "SELECT name, branch, cgpa, cgpa - AVG(cgpa) OVER (PARTITION BY branch) AS difference_from_average FROM students ORDER BY branch, cgpa DESC, student_id;",
         "ordered": true
     },
     {
         "id": 61,
         "question": "Find the course with the highest number of enrolled students.",
-        "sql": "WITH course_counts AS (SELECT c.course_id, c.course_name, COUNT(e.enrollment_id) AS total FROM courses c LEFT JOIN enrollments e ON c.course_id = e.course_id GROUP BY c.course_id, c.course_name), ranked_courses AS (SELECT course_name, total, RANK() OVER (ORDER BY total DESC) AS course_rank FROM course_counts) SELECT course_name, total FROM ranked_courses WHERE course_rank = 1;",
+        "sql": "WITH course_counts AS (SELECT c.course_id, c.course_name, COUNT(e.enrollment_id) AS total FROM courses c LEFT JOIN enrollments e ON c.course_id = e.course_id GROUP BY c.course_id, c.course_name), ranked_courses AS (SELECT course_name, total, RANK() OVER (ORDER BY total DESC) AS course_rank FROM course_counts) SELECT course_name, total FROM ranked_courses WHERE course_rank = 1 ORDER BY total DESC, course_name;",
         "ordered": true
     },
     {
@@ -331,7 +331,7 @@
     {
         "id": 64,
         "question": "Find the average CGPA for each branch and rank the branches by their average CGPA.",
-        "sql": "WITH branch_avg AS (SELECT branch, AVG(cgpa) AS avg_cgpa FROM students GROUP BY branch) SELECT branch, avg_cgpa, DENSE_RANK() OVER (ORDER BY avg_cgpa DESC) AS branch_rank FROM branch_avg;",
+        "sql": "WITH branch_avg AS (SELECT branch, AVG(cgpa) AS avg_cgpa FROM students GROUP BY branch) SELECT branch, avg_cgpa, DENSE_RANK() OVER (ORDER BY avg_cgpa DESC) AS branch_rank FROM branch_avg ORDER BY avg_cgpa DESC, branch;",
         "ordered": true
     },
     {
@@ -357,7 +357,7 @@
     {
         "id": 69,
         "question": "Find the top three courses by enrollment count and display their faculty members.",
-        "sql": "WITH course_counts AS (SELECT c.course_id, c.course_name, f.name AS faculty_name, COUNT(e.enrollment_id) AS total_enrollments FROM courses c LEFT JOIN faculty f ON c.faculty_id = f.faculty_id LEFT JOIN enrollments e ON c.course_id = e.course_id GROUP BY c.course_id, c.course_name, f.name), ranked_courses AS (SELECT *, ROW_NUMBER() OVER (ORDER BY total_enrollments DESC, course_id) AS position FROM course_counts) SELECT course_name, faculty_name, total_enrollments FROM ranked_courses WHERE position <= 3;",
+        "sql": "WITH course_counts AS (SELECT c.course_id, c.course_name, f.name AS faculty_name, COUNT(e.enrollment_id) AS total_enrollments FROM courses c LEFT JOIN faculty f ON c.faculty_id = f.faculty_id LEFT JOIN enrollments e ON c.course_id = e.course_id GROUP BY c.course_id, c.course_name, f.name), ranked_courses AS (SELECT *, ROW_NUMBER() OVER (ORDER BY total_enrollments DESC, course_id) AS position FROM course_counts) SELECT course_name, faculty_name, total_enrollments FROM ranked_courses WHERE position <= 3 ORDER BY total_enrollments DESC, course_name;",
         "ordered": true
     },
     {
