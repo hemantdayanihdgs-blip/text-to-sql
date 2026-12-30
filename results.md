@@ -41,3 +41,21 @@ The supplied screenshot did not show the unsupported-question breakdown. The uns
 
 Add new experiments below with the date, code/configuration, fixed test-set version, measured metrics, and relevant caveats. Do not replace earlier results.
 
+
+## Week 3 baseline demo evaluation
+
+A 24-input demo run was reported with the following outcome:
+
+| Metric | Reported result |
+|---|---:|
+| Inputs | 24 |
+| Correct answers | 10 |
+| Wrong answers | 12 |
+| No match | 2 |
+| Correct-answer percentage | 41.67% |
+
+The percentage counts only correct answers as correct; wrong answers and no-matches are both failures.
+
+A separate 16-case unsupported-input evaluation was reported as 5 correctly rejected, giving a 31.25% unsupported rejection rate.
+
+Reported failure examples include "less than", "ECE" and "top five". These observations are recorded as externally reported results and have not yet been independently reproduced. The exact 24 prompts and trusted reference SQL are required for a reproducible scorer run.
