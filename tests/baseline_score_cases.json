@@ -1,0 +1,98 @@
+[
+    {
+        "question": "Which students scored more than 8.5?",
+        "reference_sql": "SELECT * FROM students WHERE cgpa > 8.5;",
+        "ordered": false
+    },
+    {
+        "question": "Give me students with CGPA under 8.5",
+        "should_reject": true
+    },
+    {
+        "question": "List learners from the CSE department",
+        "reference_sql": "SELECT * FROM students WHERE branch = 'CSE';",
+        "ordered": false
+    },
+    {
+        "question": "Show me everyone studying ECE",
+        "should_reject": true
+    },
+    {
+        "question": "Who are the three weakest students academically?",
+        "should_reject": true
+    },
+    {
+        "question": "Display the three highest CGPA holders",
+        "reference_sql": "SELECT * FROM students ORDER BY cgpa DESC LIMIT 3;",
+        "ordered": true
+    },
+    {
+        "question": "How many learners are in each branch?",
+        "reference_sql": "SELECT branch, COUNT(*) FROM students GROUP BY branch;",
+        "ordered": false
+    },
+    {
+        "question": "Tell me the total student strength",
+        "reference_sql": "SELECT COUNT(*) FROM students;",
+        "ordered": false
+    },
+    {
+        "question": "What is the mean CGPA across the college?",
+        "reference_sql": "SELECT AVG(cgpa) FROM students;",
+        "ordered": false
+    },
+    {
+        "question": "Show courses with at least three credits",
+        "reference_sql": "SELECT * FROM courses WHERE credits >= 3;",
+        "ordered": false
+    },
+    {
+        "question": "Which subjects have no students taking them?",
+        "reference_sql": "SELECT c.course_name FROM courses c LEFT JOIN enrollments e ON c.course_id = e.course_id WHERE e.enrollment_id IS NULL;",
+        "ordered": false
+    },
+    {
+        "question": "Find learners who have not registered for a course",
+        "reference_sql": "SELECT s.name FROM students s LEFT JOIN enrollments e ON s.student_id = e.student_id WHERE e.enrollment_id IS NULL;",
+        "ordered": false
+    },
+    {
+        "question": "Which students perform better than their branch average?",
+        "reference_sql": "SELECT s.name, s.branch, s.cgpa FROM students s WHERE s.cgpa > (SELECT AVG(s2.cgpa) FROM students s2 WHERE s2.branch = s.branch);",
+        "ordered": false
+    },
+    {
+        "question": "Show the top two students from every department",
+        "reference_sql": "WITH ranked_students AS (SELECT name, branch, cgpa, ROW_NUMBER() OVER (PARTITION BY branch ORDER BY cgpa DESC, student_id) AS position FROM students) SELECT name, branch, cgpa FROM ranked_students WHERE position <= 2;",
+        "ordered": true
+    },
+    {
+        "question": "Rank students from lowest CGPA to highest",
+        "should_reject": true
+    },
+    {
+        "question": "Which professor handles the most student registrations?",
+        "reference_sql": "WITH faculty_counts AS (SELECT f.faculty_id, f.name, COUNT(e.enrollment_id) AS total_enrollments FROM faculty f LEFT JOIN courses c ON f.faculty_id = c.faculty_id LEFT JOIN enrollments e ON c.course_id = e.course_id GROUP BY f.faculty_id, f.name) SELECT name, total_enrollments FROM faculty_counts WHERE total_enrollments = (SELECT MAX(total_enrollments) FROM faculty_counts);",
+        "ordered": false
+    },
+    {
+        "question": "Find courses with enrollment above the average",
+        "reference_sql": "WITH course_counts AS (SELECT c.course_id, c.course_name, COUNT(e.enrollment_id) AS enrollment_count FROM courses c LEFT JOIN enrollments e ON c.course_id = e.course_id GROUP BY c.course_id, c.course_name), average_count AS (SELECT AVG(enrollment_count) AS average_enrollments FROM course_counts) SELECT cc.course_name, cc.enrollment_count FROM course_counts cc CROSS JOIN average_count ac WHERE cc.enrollment_count > ac.average_enrollments;",
+        "ordered": false
+    },
+    {
+        "question": "Show the previous CGPA for every student",
+        "reference_sql": "SELECT name, cgpa, LAG(cgpa) OVER (ORDER BY student_id) AS previous_cgpa FROM students;",
+        "ordered": true
+    },
+    {
+        "question": "How many students are there?",
+        "reference_sql": "SELECT COUNT(*) FROM students;",
+        "ordered": false
+    },
+    {
+        "question": "Show students who study in the IT branch",
+        "reference_sql": "SELECT * FROM students WHERE branch = 'IT';",
+        "ordered": false
+    }
+]
