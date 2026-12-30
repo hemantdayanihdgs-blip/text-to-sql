@@ -59,3 +59,31 @@ The percentage counts only correct answers as correct; wrong answers and no-matc
 A separate 16-case unsupported-input evaluation was reported as 5 correctly rejected, giving a 31.25% unsupported rejection rate.
 
 Reported failure examples include "less than", "ECE" and "top five". These observations are recorded as externally reported results and have not yet been independently reproduced. The exact 24 prompts and trusted reference SQL are required for a reproducible scorer run.
+
+## Week 3 corrected 20-case baseline scorer run
+
+**Status:** Reported from the user's local run after the question-normalization regex was corrected.
+
+| Metric | Observed result |
+|---|---:|
+| Total benchmark inputs | 20 |
+| Correct overall | 5 |
+| Wrong overall | 15 |
+| No match | 15 |
+| Supported questions | 16 |
+| Correct supported answers | 1 |
+| Supported answer accuracy | 6.25% |
+| Unsupported questions | 4 |
+| Correctly rejected unsupported inputs | 4 |
+| Unsupported rejection rate | 100% |
+| False positives on unsupported inputs | 0 |
+| Overall benchmark success rate | 25.0% |
+
+**Interpretation:** The five overall correct outcomes consist of one correctly answered supported question and four correctly rejected unsupported questions. For supported questions, the baseline answered only 1 of 16 correctly; the other 15 received no match. All four unsupported inputs were rejected, with no false positives.
+
+The only supported question scored as correct was “Show courses with at least three credits,” which matched dataset ID 17. The benchmark therefore confirms that the current fuzzy retrieval baseline is conservative on unsupported inputs but has very poor coverage of supported paraphrases.
+
+**Evaluation boundary:** This is a fuzzy retrieval baseline using `difflib.get_close_matches()` and result-equivalence scoring against the benchmark's reference SQL. It is not a trained semantic Text-to-SQL model, and the score does not establish general SQL-generation ability. The result was supplied from the user's local run and has not been independently executed by the repository maintainer.
+
+**Normalization correction:** This run was performed after correcting the normalization expression in `run_scores.py` to `re.sub(r"[^\\w\\s]", "", text)`, matching the intended removal of punctuation while retaining word characters and whitespace. The earlier malformed character class could remove valid text characters and invalidate the comparison, so only this corrected run should be used as the clean 20-case scorer result.
+
