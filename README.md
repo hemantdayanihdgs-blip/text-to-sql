@@ -1,170 +1,106 @@
 # Text-to-SQL
 
-A learning project that explores how natural-language questions can be mapped to SQL queries and executed against a relational database.
+A learning and engineering project exploring how natural-language questions can be mapped to SQL queries and executed against a relational database. Learning materials are organized by week, while the runnable baseline and shared resources remain at the repository root.
 
-## Current approach
+## Progress
+- Week 1: Python, Git, SQL fundamentals and SQLite completed.
+- Week 2: Advanced SQL, dataset validation, execution evaluation and retrieval robustness completed.
+- Week 3: PyTorch and neural-network foundations completed locally. The mini-project and reported metrics are documented in `week3/`.
+- Weeks 4–12: Upcoming.
 
-The current prototype uses a predefined JSON question-to-SQL dataset. It normalizes the user's input, searches for a sufficiently similar stored question with Python's `difflib`, retrieves the associated SQL, and executes it against SQLite.
-
-This is a dataset-retrieval baseline, not yet a semantic language model or an SQL-generating AI system.
-
-## Technology stack
-
-- Python 3.12
-- SQLite
-- JSON
-- Python standard library: `sqlite3`, `json`, `re`, `pathlib`, `difflib`
-
-No third-party Python packages are required for the current prototype.
+## Current baseline
+The prototype uses a predefined JSON question-to-SQL dataset. It normalizes user input, searches for a sufficiently similar stored question with Python's `difflib`, retrieves the associated SQL and executes it against SQLite. This is a dataset-retrieval baseline, not yet a semantic language model or dynamic SQL generator.
 
 ## Repository structure
-
 ```text
-Text-to-SQL/
-├── database/
-│   └── college.db
-├── data/
-│   └── text_to_sql_dataset.json
+text-to-sql/
+├── week1/
+│   ├── day4_queries.py
+│   └── day5_aggregates.py
+├── week2/
+│   ├── day8_joins.py
+│   ├── day9_advanced_joins.py
+│   ├── day10_multi_table_joins.py
+│   ├── day11_subqueries.py
+│   ├── day12_ctes.py
+│   └── day13_window_functions.py
+├── week3/
+│   ├── day7_mini_project.py
+│   ├── README.md
+│   └── results.md
+├── data/text_to_sql_dataset.json
+├── database/college.db
+├── tests/baseline_robustness.py
 ├── create_database.py
-├── test_database.py
-├── test_json.py
-├── day4_queries.py
-├── day5_aggregates.py
 ├── day7_demo.py
-├── day8_joins.py
-├── day9_advanced_joins.py
-├── day10_multi_table_joins.py
-├── day11_subqueries.py
-├── day12_ctes.py
-├── day13_window_functions.py
-├── validate_dataset.py
 ├── evaluate_dataset.py
-└── README.md
+├── validate_dataset.py
+├── failure_log.md
+└── results.md
 ```
 
 ## Database
-
-The SQLite database contains four related tables:
-
-- `students`: student details and CGPA
-- `faculty`: faculty details and experience
-- `courses`: course details and faculty references
-- `enrollments`: student-course registrations, semester and grade
-
-The main relationships are:
-
-- `courses.faculty_id` references `faculty.faculty_id`
-- `enrollments.student_id` references `students.student_id`
-- `enrollments.course_id` references `courses.course_id`
-
-## Dataset
-
-The dataset is stored in `data/text_to_sql_dataset.json`. Each item contains:
-
-- `id`: unique numeric identifier
-- `question`: natural-language question
-- `sql`: corresponding SQLite query
-
-The dataset currently contains 70 examples covering:
-
-- Basic SELECT, filtering, sorting and limiting
-- Aggregate functions, GROUP BY and HAVING
-- INNER, LEFT, RIGHT-equivalent, FULL OUTER and CROSS JOIN concepts
-- Multi-table joins and NULL handling
-- Subqueries, correlated subqueries, EXISTS and NOT EXISTS
-- Common table expressions and recursive CTEs
-- Window functions including RANK, DENSE_RANK, ROW_NUMBER, LAG and LEAD
-- Mixed and multi-concept queries
+The SQLite database contains `students`, `faculty`, `courses` and `enrollments`. Foreign-key relationships connect courses to faculty and enrollments to students and courses.
 
 ## Setup
-
-Install Python 3.12 and clone the repository:
+Clone the repository and run commands from its root:
 
 ```powershell
 git clone https://github.com/hemantdayanihdgs-blip/text-to-sql.git
 cd text-to-sql
 ```
 
-The current project uses only Python's standard library.
+The SQL baseline uses Python's standard library and SQLite. Week 3 requires PyTorch in the active Python environment.
 
-If the database needs to be recreated, run:
-
+## Run the baseline
 ```powershell
-py -3.12 create_database.py
+python day7_demo.py
+python validate_dataset.py
+python evaluate_dataset.py
+python tests/baseline_robustness.py
 ```
 
-## Run the prototype
+Execution success does not prove semantic correctness. The evaluator checks whether SQL executes against the current schema, not whether its result matches the user's intended meaning.
 
+## Run weekly learning scripts
+Week 1:
 ```powershell
-py -3.12 day7_demo.py
+python week1/day4_queries.py
+python week1/day5_aggregates.py
 ```
 
-Enter a natural-language question when prompted. The program attempts to find a sufficiently similar question in the dataset and executes its stored SQL.
-
-## Run the learning scripts
-
+Week 2:
 ```powershell
-py -3.12 day8_joins.py
-py -3.12 day9_advanced_joins.py
-py -3.12 day10_multi_table_joins.py
-py -3.12 day11_subqueries.py
-py -3.12 day12_ctes.py
-py -3.12 day13_window_functions.py
+python week2/day8_joins.py
+python week2/day9_advanced_joins.py
+python week2/day10_multi_table_joins.py
+python week2/day11_subqueries.py
+python week2/day12_ctes.py
+python week2/day13_window_functions.py
 ```
 
-## Validate and evaluate the dataset
-
-Check the dataset structure and SQL syntax:
-
+Week 3:
 ```powershell
-py -3.12 validate_dataset.py
+python week3/day7_mini_project.py
 ```
-
-Execute the dataset queries in read-only mode and report the execution success rate:
-
-```powershell
-py -3.12 evaluate_dataset.py
-```
-
-A query can execute successfully and still return zero rows. Execution success checks SQL validity and compatibility with the current schema; it does not prove that the query expresses the intended meaning.
-
-## Current limitations
-
-- The system depends on questions already present in the dataset.
-- Fuzzy matching can help with small spelling and formatting differences but does not reliably understand synonyms or substantially different sentence structures.
-- SQL is retrieved from stored examples rather than generated dynamically.
-- The evaluator checks execution, not semantic correctness or result equivalence.
-
-## Roadmap
-
-| Stage | Focus | Status |
-|---|---|---|
-| Week 1 | Python, Git, SQL fundamentals and SQLite integration | Completed |
-| Week 2 | Joins, subqueries, CTEs, window functions and dataset evaluation | Completed |
-| Week 3 | PyTorch, tensors and neural-network foundations | Upcoming |
-| Week 4 | NLP foundations, tokens, attention and Transformers | Upcoming |
-| Week 5 | Prompting, evaluation and Spider dataset | Upcoming |
-| Week 6 | Fine-tuning and LoRA | Upcoming |
-| Week 7 | Integration and final Text-to-SQL project | Upcoming |
-
-## Future improvements
-
-- Semantic question embeddings and similarity search
-- Model-based SQL generation
-- Stronger SQL parsing and validation
-- Automated tests for expected query results
-- Improved evaluation using execution accuracy and result comparison
-- A user-friendly interface
 
 ## Evaluation records
+- `failure_log.md`: engineering failures and follow-up actions.
+- `results.md`: baseline evaluation history.
+- `week3/results.md`: user-reported PyTorch mini-project metrics.
 
-- [Failure log](failure_log.md): engineering failures, observed limitations, causes and follow-up actions.
-- [Results](results.md): measured evaluation results and experiment history.
-
-Run the baseline retrieval robustness test from the project root:
-
-```powershell
-py -3.12 tests/baseline_robustness.py
-```
-
-The robustness test measures retrieval of expected dataset entries. It is separate from SQL execution evaluation and does not establish semantic correctness of query results.
+## Roadmap
+| Week | Focus | Status |
+|---|---|---|
+| 1 | Python, Git, SQL and SQLite | Completed |
+| 2 | Advanced SQL and evaluation | Completed |
+| 3 | PyTorch and neural networks | Completed |
+| 4 | NLP, tokens, embeddings, attention and Transformers | Upcoming |
+| 5 | Prompting, evaluation and Spider dataset | Upcoming |
+| 6 | Fine-tuning and LoRA | Upcoming |
+| 7 | Training experiments and model comparison | Upcoming |
+| 8 | Embeddings and schema retrieval | Upcoming |
+| 9 | Safe SQL execution and self-correction | Upcoming |
+| 10 | Error analysis and ablation experiments | Upcoming |
+| 11 | FastAPI, Streamlit and Docker | Upcoming |
+| 12 | Report, demo and presentation | Upcoming |
