@@ -1,6 +1,7 @@
 from collections import Counter
 import math
 import sqlite3
+from db import authorize
 
 def normalize_value(value):
     if isinstance(value, float):
@@ -14,6 +15,7 @@ def normalize_value(value):
     return value
 
 def fetch_query_result(connection, sql):
+    connection.set_authorizer(authorize)
     cursor = connection.cursor()
     cursor.execute(sql)
     if cursor.description is None:
@@ -34,10 +36,18 @@ def compare_query_results(connection, candidate_sql, reference_sql, order_sensit
             "reference_columns": reference_columns
         }
 
-    if order_sensitive:
-        rows_match = candidate_rows == reference_rows
-    else:
-        rows_match = Counter(candidate_rows) == Counter(reference_rows)
+    if not candidate_rows and not reference_rows:
+        return {
+            "match": False,
+            "reason": "Both queries returned no rows; equivalence cannot be established from this database.",
+            "candidate_columns": candidate_columns,
+            "reference_columns": reference_columns,
+            "candidate_row_count": 0,
+            "reference_row_count": 0,
+            "order_sensitive": order_sensitive
+        }
+
+    rows_match = candidate_rows == reference_rows if order_sensitive else Counter(candidate_rows) == Counter(reference_rows)
 
     return {
         "match": rows_match,
@@ -51,12 +61,7 @@ def compare_query_results(connection, candidate_sql, reference_sql, order_sensit
 
 def score_query(connection, candidate_sql, reference_sql, order_sensitive=False):
     try:
-        return compare_query_results(
-            connection,
-            candidate_sql,
-            reference_sql,
-            order_sensitive
-        )
+        return compare_query_results(connection, candidate_sql, reference_sql, order_sensitive)
     except (sqlite3.Error, ValueError) as error:
         return {
             "match": False,
