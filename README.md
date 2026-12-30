@@ -73,7 +73,7 @@ Execution success does not prove semantic correctness. The evaluator checks whet
 
 Run scorer tests:
 ```powershell
-python -m unittest tests.test_score tests.test_dataset_edge_cases -v
+python -m unittest discover -s tests -p "test_*.py" -v
 ```
 
 The scorer is a result-equivalence component, not a complete semantic judge. It cannot determine whether the reference SQL itself correctly represents the natural-language question. Reference queries must be reviewed and trusted.
