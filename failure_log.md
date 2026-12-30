@@ -259,3 +259,57 @@ The scorer only compares results against a trusted reference SQL query. It canno
 
 ### Prevention
 Maintain separate execution and result-equivalence metrics, and review reference SQL before using it as ground truth.
+
+## FL-012: SQL scorer could execute destructive candidate queries
+
+**Stage:** Week 3 evaluation audit  
+**Component:** `score.py`  
+**Status:** Fixed in scorer
+
+### Observation
+The scorer originally executed candidate SQL on an unrestricted SQLite connection. A DELETE statement could modify the database before being counted as an incorrect answer.
+
+### Resolution
+The scorer now installs the project's SQLite authorizer before executing either candidate or reference SQL. A regression test attempts DELETE and verifies that the original rows remain.
+
+## FL-013: Empty result sets created false-positive equivalence
+
+**Stage:** Week 3 evaluation audit  
+**Component:** `score.py`  
+**Status:** Fixed in scorer
+
+### Observation
+Two unrelated queries returning zero rows were treated as equivalent because their empty result collections compared equal.
+
+### Resolution
+The scorer now treats two empty result sets as inconclusive and scores them as a non-match. A regression test covers this case.
+
+## FL-014: Ranking and sorting comparisons ignored output order
+
+**Stage:** Week 3 evaluation audit  
+**Component:** Dataset and SQL scorer  
+**Status:** Fixed in benchmark metadata
+
+### Resolution
+Dataset entries with an explicitly ordered output now carry an `ordered: true` field. The benchmark runner passes this flag to the scorer so reversed output order is not silently accepted.
+
+## FL-015: Main database did not contain unenrolled-student and empty-course fixtures
+
+**Stage:** Week 3 evaluation audit  
+**Component:** `create_database.py`  
+**Status:** Added to database creation script; local regeneration required
+
+### Resolution
+Added one student with no enrollment and one course with no enrollment. Run `python create_database.py` to add them to the local database.
+
+## FL-016: Baseline demo errors were not fully recorded
+
+**Stage:** Week 3 baseline audit  
+**Component:** Fuzzy retrieval demo  
+**Status:** Recorded
+
+### Observation
+The reported 24-input demo run returned 10 correct answers, 12 wrong answers and 2 no-matches. The separate 16-case unsupported test rejected 5 inputs, a 31.25% rejection rate. The reported failure examples include "less than", "ECE" and "top five".
+
+### Interpretation
+The 24-input result is a reported baseline observation, not a result independently reproduced by the scorer in this commit. The 24 original prompts and their trusted reference SQL are needed to reproduce it with `run_scores.py`.
