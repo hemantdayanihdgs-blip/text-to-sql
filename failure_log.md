@@ -93,3 +93,169 @@ Execution success only establishes that a query ran against the current SQLite s
 ### Action taken
 
 The project documentation distinguishes execution success from semantic correctness. Future evaluation should compare results against trusted reference outputs and account for ordering, ties, and duplicate rows where relevant.
+
+
+## FL-003: Python statement entered directly into PowerShell
+
+**Stage:** Week 3, Day 7  
+**Component:** PyTorch model persistence  
+**Status:** Resolved
+
+### Observation
+The Python statement `torch.save(model.state_dict(), "model.pth")` was entered directly at the PowerShell prompt and produced a PowerShell parser error.
+
+### Cause
+Python source code was confused with a shell command.
+
+### Resolution
+The save operation was run from the Python script instead.
+
+### Prevention
+Keep Python statements in a `.py` file or Python interpreter. Use PowerShell to launch the script.
+
+## FL-004: PyTorch virtual environment was inactive in a new terminal
+
+**Stage:** Week 3  
+**Component:** Python environment  
+**Status:** Resolved
+
+### Observation
+After the terminal was closed, the new terminal did not have the project virtual environment activated.
+
+### Cause
+Activation is scoped to a terminal session.
+
+### Resolution
+The existing environment was activated again using the PowerShell activation script.
+
+### Prevention
+Activate the environment in every new terminal before running PyTorch scripts.
+
+## FL-005: Local and remote Git histories diverged
+
+**Stage:** Week 3 repository synchronization  
+**Component:** Git branch management  
+**Status:** Merge completed
+
+### Observation
+The local main branch was one commit ahead and eleven commits behind origin/main.
+
+### Cause
+Local database changes and remote repository organization commits were created independently.
+
+### Resolution
+A backup branch was created, untracked work was stashed, remote changes were fetched and merged, and the stash was restored.
+
+### Prevention
+Fetch and inspect branch history before synchronizing. Back up uncommitted and untracked work before merging.
+
+## FL-006: Untracked files temporarily disappeared after stashing
+
+**Stage:** Week 3 repository synchronization  
+**Component:** Git stash  
+**Status:** Resolved
+
+### Observation
+Week 3 scripts and local files disappeared from the VS Code Explorer after `git stash push -u`.
+
+### Cause
+The `-u` option stores untracked files in the stash and removes them from the working directory.
+
+### Resolution
+The files were restored with `git stash pop`. Git reported that the stash entry was retained when applicable.
+
+### Prevention
+Check `git stash list` and understand that stashing untracked files temporarily removes them from the working directory.
+
+## FL-007: Dataset questions did not always specify join semantics
+
+**Stage:** Week 2 dataset audit  
+**Component:** Natural-language-to-SQL dataset  
+**Status:** Clarified
+
+### Observation
+Dataset entries 22 and 28 used INNER JOIN while their wording could imply that students without enrollments should also be included.
+
+### Cause
+The wording did not clearly distinguish all students from students with enrollments.
+
+### Resolution
+The questions were rewritten to explicitly refer to enrolled students and each enrollment.
+
+### Prevention
+Make inclusion and exclusion semantics explicit in natural-language examples, especially for LEFT JOIN and INNER JOIN cases.
+
+## FL-008: Dataset examples 39 and 46 duplicated the same task
+
+**Stage:** Week 2 dataset audit  
+**Component:** Dataset coverage  
+**Status:** Corrected
+
+### Observation
+Entries 39 and 46 both asked for courses with enrollment counts above the average enrollment count.
+
+### Cause
+The dataset included a duplicate concept rather than a distinct SQL task.
+
+### Resolution
+Entry 46 was changed to use two CTEs to list courses with at least three credits and their enrollment counts.
+
+### Prevention
+Review dataset questions and SQL for semantic duplicates, not only duplicate wording.
+
+## FL-009: Week 3 hyperparameter experiments used the test set
+
+**Stage:** Week 3, Day 6  
+**Component:** Model evaluation  
+**Status:** Corrected in revised experiment
+
+### Observation
+The original learning-rate experiment evaluated each learning rate using the test split.
+
+### Cause
+The original exercise did not separate model-selection data from final evaluation data.
+
+### Resolution
+The revised Day 6 experiment uses training data for weight updates, validation data for learning-rate selection and the test split for one final evaluation.
+
+### Prevention
+Do not use the test set to choose hyperparameters, architecture or training duration.
+
+## FL-010: Week 3 configuration exercises did not train the alternative models
+
+**Stage:** Week 3, Day 7  
+**Component:** Neural-network experiments  
+**Status:** Corrected in additional experiment script
+
+### Observation
+The original Day 7 exercises instantiated an alternative hidden-layer model, DataLoader and optimizer but did not train models using those alternative configurations.
+
+### Cause
+The exercises demonstrated configuration changes without measuring their effect on learning.
+
+### Resolution
+Added `week3/day7_experiments.py`, which trains configurations, compares validation loss and accuracy, selects a configuration using validation data and evaluates the selected configuration on the held-out test split.
+
+### Prevention
+An experiment must train the changed configuration and measure its outcome before conclusions are drawn.
+
+## FL-011: SQL execution evaluation did not measure result equivalence
+
+**Stage:** Week 2 and Week 3 audit  
+**Component:** SQL evaluation  
+**Status:** Initial scorer added
+
+### Observation
+The original evaluator counted SQL statements that executed successfully but did not compare their result rows with trusted reference-query results.
+
+### Cause
+Execution success and semantic correctness were treated as separate evaluation concerns but only execution was implemented.
+
+### Resolution
+Added `score.py` and `tests/test_score.py` to compare query result rows, preserve duplicate rows and optionally enforce row order.
+
+### Limitation
+The scorer only compares results against a trusted reference SQL query. It cannot validate whether the reference query itself correctly expresses the natural-language request.
+
+### Prevention
+Maintain separate execution and result-equivalence metrics, and review reference SQL before using it as ground truth.
