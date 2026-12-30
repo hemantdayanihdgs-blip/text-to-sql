@@ -11,7 +11,7 @@ CASES_PATH = BASE_DIR / "tests" / "baseline_score_cases.json"
 
 def normalize(text):
     text = text.lower()
-    text = re.sub(r"[^\\w\\s]", "", text)
+    text = re.sub(r"[^\w\s]", "", text)
     return " ".join(text.split())
 
 def main():
