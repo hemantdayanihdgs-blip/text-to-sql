@@ -85,5 +85,5 @@ The only supported question scored as correct was “Show courses with at least 
 
 **Evaluation boundary:** This is a fuzzy retrieval baseline using `difflib.get_close_matches()` and result-equivalence scoring against the benchmark's reference SQL. It is not a trained semantic Text-to-SQL model, and the score does not establish general SQL-generation ability. The result was supplied from the user's local run and has not been independently executed by the repository maintainer.
 
-**Normalization correction:** This run was performed after correcting the normalization expression in `run_scores.py` to `re.sub(r"[^\\w\\s]", "", text)`, matching the intended removal of punctuation while retaining word characters and whitespace. The earlier malformed character class could remove valid text characters and invalidate the comparison, so only this corrected run should be used as the clean 20-case scorer result.
+**Normalization correction:** This run was performed after correcting the normalization expression in `run_scores.py` to `re.sub(r"[^\w\s]", "", text)`, matching the intended removal of punctuation while retaining word characters and whitespace. The earlier malformed character class could remove valid text characters and invalidate the comparison, so only this corrected run should be used as the clean 20-case scorer result.
 
