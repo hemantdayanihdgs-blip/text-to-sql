@@ -23,3 +23,10 @@ This script requires PyTorch. It generates synthetic classification data, trains
 
 ## Scope
 This is a neural-network learning exercise, not a Text-to-SQL model. It builds the PyTorch and training foundations needed before NLP and Transformer topics.
+
+
+## Corrected experiments
+
+- Run `python week3/week3_day6_test.py` for a learning-rate comparison using a validation split and one final test evaluation.
+- Run `python week3/day7_experiments.py` to train and compare hidden-layer sizes, batch sizes and learning rates using validation data. The selected configuration is evaluated on the held-out test split.
+- The original Day 7 metrics in `results.md` remain historical user-run results and should not be overwritten by the corrected experiment outputs.
