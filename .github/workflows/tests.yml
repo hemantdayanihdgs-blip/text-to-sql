@@ -17,7 +17,10 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Rebuild test database
-        run: python create_database.py
+      - name: Verify fresh database initialization
+        run: |
+          python -c "from pathlib import Path; Path('database/college.db').unlink(missing_ok=True)"
+          python create_database.py
+          python -c "import sqlite3; c=sqlite3.connect('database/college.db'); expected={'students': 11, 'faculty': 4, 'courses': 7, 'enrollments': 15}; actual={t: c.execute(f'SELECT COUNT(*) FROM {t}').fetchone()[0] for t in expected}; c.close(); assert actual == expected, f'Unexpected database counts: {actual}'; print(f'Database counts verified: {actual}')"
       - name: Run parameterized generator tests
-        run: python -m unittest discover -s tests -p "test_parameterized_retrieval.py" -v
+        run: python -m unittest discover -s tests -p "test_*.py" -v
