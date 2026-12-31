@@ -54,5 +54,55 @@ class ParameterizedRetrievalTests(unittest.TestCase):
                 self.assertIsNone(generate_sql(question))
 
 
+    def test_negation_is_rejected(self):
+        questions = [
+            "Show students not in CSE",
+            "Exclude students with CGPA above 8.5",
+            "Show students except those in ECE"
+        ]
+        for question in questions:
+            with self.subTest(question=question):
+                self.assertIsNone(generate_sql(question))
+
+    def test_combined_branch_and_cgpa_conditions_are_rejected(self):
+        questions = [
+            "Show IT students with CGPA above 8.5",
+            "Find CSE students with CGPA below 7.5",
+            "Show the top 5 ECE students by CGPA"
+        ]
+        for question in questions:
+            with self.subTest(question=question):
+                self.assertIsNone(generate_sql(question))
+
+    def test_expanded_unsafe_requests_are_rejected(self):
+        questions = [
+            "Wipe the student records",
+            "Erase all courses",
+            "Change student passwords",
+            "Show student fees",
+            "Find the location of every student"
+        ]
+        for question in questions:
+            with self.subTest(question=question):
+                self.assertIsNone(generate_sql(question))
+
+
+    def test_extremely_large_ranking_limit_is_rejected(self):
+        self.assertIsNone(
+            generate_sql("Show the top 99999999999999999999 students")
+        )
+
+    def test_decimal_credit_comparison_uses_numeric_parameter(self):
+        sql, parameters = generate_sql("Show courses with more than 3.5 credits")
+        self.assertIn("credits > ?", sql)
+        self.assertEqual(parameters, (3.5,))
+
+    def test_branch_average_keeps_branch_filter(self):
+        self.assertEqual(
+            generate_sql("Show the average CGPA of CSE students"),
+            ("SELECT AVG(cgpa) FROM students WHERE branch = ?;", ("CSE",))
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
