@@ -366,3 +366,38 @@ The corrected run is the clean result to retain for this 20-case scorer benchmar
 1. Keep the normalization function identical between the demo and scorer.
 2. Add unit tests for punctuation removal, whitespace normalization, and preservation of letters, digits, and underscores.
 3. Rerun the fixed benchmark after normalization changes and record the exact test-set version.
+
+
+## FL-018: Synthetic retrieval stress test exposes poor parameter generalisation
+
+**Stage:** Week 4 diagnostic stress run  
+**Component:** Fuzzy question retrieval and fixed SQL example lookup  
+**Status:** Observed; root-cause investigation required
+
+### Observation
+
+The user's local diagnostic harness reported:
+
+- CGPA comparison: 5,040 generated, 885 scored, 51 correct, 834 wrong, 2,955 no answer, 1,200 empty-reference cases skipped.
+- CGPA between: 1,456 generated, 993 scored, 0 correct, 993 wrong, 359 no answer, 104 empty-reference cases skipped.
+- Top/bottom N: 800 generated, 242 scored, 17 correct, 225 wrong, 558 no answer.
+- Branch: 90 generated, 19 scored, 12 correct, 7 wrong, 71 no answer.
+- Unsupported: 96 generated, 93 refused, 3 answered incorrectly.
+
+Across supported categories, 2,139 cases were scored: 80 correct and 2,059 wrong (3.74% conditional result-equivalence accuracy). Another 3,943 supported cases received no answer and 1,304 empty-reference cases were skipped.
+
+The harness separately reported 3,000 attention cases with zero mismatches and 220 NaN-flagged batches, including 190 deliberately fully masked rows; 300 positional-encoding cases had zero mismatches. The classifier audit was skipped.
+
+### Interpretation
+
+The current runtime retrieves a stored SQL statement by fuzzy matching question text. This architecture does not reliably generalise to arbitrary numeric thresholds or limits. A stored example for CGPA between 8 and 9 is not a general parameterised solution for every possible lower and upper bound. This is a likely architectural limitation, not yet a proven explanation for every individual failure.
+
+The reported retrieval_cases=7482 includes the 96 unsupported cases. The four supported categories account for 7,386 generated cases. Empty reference-result cases were skipped and must not be counted as correct.
+
+### Next investigation
+
+1. Preserve this run as the diagnostic baseline.
+2. Inspect the exact synthetic prompt generator, matched dataset IDs, similarity scores and SQL candidate for failed cases.
+3. Replace fixed-example-only retrieval for numeric comparisons, ranges and top/bottom N with intent-aware parameter extraction and parameterised SQL templates, while retaining explicit refusal for unsupported intents.
+4. Inspect the attention harness's NaN counter and verify finite outputs for all non-fully-masked rows.
+5. Rerun the same deterministic test set and compare category-level metrics. Do not claim a 20,000-unique-question benchmark until such a set is built and counted.
