@@ -16,3 +16,8 @@ The Day 7 script trains a small Transformer encoder classifier to predict one of
 - Softmax confidence is not calibrated confidence.
 
 Do not interpret this experiment's test accuracy as Text-to-SQL accuracy. Record actual user-run loss, accuracy, environment and any code changes here after running the script.
+
+
+## Project baseline status at the end of Week 4
+
+The Week 4 classifier remains an educational intent-classification exercise. It is not the active SQL generator and no reliable classifier accuracy has been supplied. The repository's active rule-based SQL baseline and its separate smoke-test results are documented in the root [results.md](../results.md).
