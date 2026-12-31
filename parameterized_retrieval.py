@@ -167,8 +167,14 @@ def generate_sql(question):
             ()
         )
 
+    branch_average_question = re.search(
+        r"\b(average|mean)\b.*\b(cse|ece|it)\b.*\b(students?|branch|department)\b",
+        text
+    )
+
     if re.search(r"\b(not|exclude|except)\b", text) or (
-        re.search(r"\b(cse|ece)\b|\bit (branch|department|students)\b|\bfrom it\b", text)
+        not branch_average_question
+        and re.search(r"\b(cse|ece)\b|\bit (branch|department|students)\b|\bfrom it\b", text)
         and re.search(r"\b(cgpa|top|bottom)\b", text)
     ):
         return None
