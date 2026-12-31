@@ -247,7 +247,7 @@ Expected output includes device, vocabulary size, training/test counts, periodic
 
 ## 9. Connection to the existing Text-to-SQL project
 
-The repository's current baseline retrieves SQL stored in a dataset using fuzzy matching. It is not a trained Transformer and does not dynamically generate SQL.
+At the end of Week 4, the active command-line baseline uses strict, parameterized SQL templates for a small set of supported questions. It is not a trained Transformer or general-purpose Text-to-SQL model. The Day 7 classifier predicts a broad intent category only; it does not generate SQL. See the root README, results.md and failure_log.md for the current implementation status and evaluation limitations.
 
 Week 4 establishes vocabulary for future model work:
 - Tokenization and embeddings provide numerical text representations.
