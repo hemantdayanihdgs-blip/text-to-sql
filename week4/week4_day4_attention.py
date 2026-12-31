@@ -124,10 +124,14 @@ def scaled_dot_product_attention(Q, K, V, mask=None):
     scores = torch.matmul(Q, K.transpose(-2, -1))
     scores = scores / math.sqrt(d_k)
 
-    if mask is not None:
-        scores = scores.masked_fill(~mask, float("-inf"))
-
-    weights = F.softmax(scores, dim=-1)
+    if mask is None:
+        weights = F.softmax(scores, dim=-1)
+    else:
+        mask = mask.to(device=scores.device, dtype=torch.bool)
+        scores = scores.masked_fill(~mask, torch.finfo(scores.dtype).min)
+        weights = F.softmax(scores, dim=-1)
+        valid_rows = mask.any(dim=-1, keepdim=True)
+        weights = weights.masked_fill(~valid_rows, 0.0)
 
     output = torch.matmul(weights, V)
 
