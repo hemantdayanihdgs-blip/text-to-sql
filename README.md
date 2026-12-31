@@ -32,7 +32,7 @@ flowchart TD
 
 ## What the current baseline actually does
 
-The current baseline is simpler. It uses a JSON file containing stored natural-language questions and SQL queries. Python's difflib searches for a similar stored question and retrieves its SQL.
+The historical retrieval baseline used a JSON file of stored questions and SQL. The current command-line demo now calls `parameterized_retrieval.generate_sql()` directly and executes its parameterized SQL through the read-only SQLite connection. The generator is a deliberately limited rule-based safety baseline, not a trained language model. It rejects unsupported or ambiguous questions rather than claiming to understand arbitrary wording. The stored-question retrieval evaluator remains available for historical comparison, but it is no longer the active demo path.
 
 ```mermaid
 flowchart TD
@@ -175,6 +175,7 @@ db.py uses a read-only SQLite URI and an authorizer. This is useful layered prot
 
 Run from the repository root in the activated project environment.
 
+    python create_database.py
     python day7_demo.py
     python validate_dataset.py
     python evaluate_dataset.py
