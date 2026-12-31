@@ -1,108 +1,72 @@
-
-import json
 import sqlite3
-import re
-from pathlib import Path
-from difflib import get_close_matches
 from db import get_readonly_connection
+from parameterized_retrieval import generate_sql
 
-BASE_DIR = Path(__file__).resolve().parent
-DATASET_PATH = BASE_DIR / "data" / "text_to_sql_dataset.json"
-
-def normalize(text):
-    text = text.lower()
-    text = re.sub(r"[^\w\s]", "", text)
-    text = " ".join(text.split())
-    return text
 
 def display_results(columns, rows):
     if not rows:
         print("No results found.")
         return
 
-    widths = []
+    widths = [
+        max(len(str(columns[index])), max(len(str(row[index])) for row in rows))
+        for index in range(len(columns))
+    ]
 
-    for i in range(len(columns)):
-        column_width = len(str(columns[i]))
-        data_width = max(len(str(row[i])) for row in rows)
-        widths.append(max(column_width, data_width))
-
-    header = " | ".join(
-        f"{columns[i]:<{widths[i]}}"
-        for i in range(len(columns))
-    )
-
-    separator = "-+-".join(
-        "-" * width for width in widths
-    )
-
-    print(header)
-    print(separator)
+    print(" | ".join(
+        f"{columns[index]:<{widths[index]}}"
+        for index in range(len(columns))
+    ))
+    print("-+-".join("-" * width for width in widths))
 
     for row in rows:
         print(" | ".join(
-            f"{str(row[i]):<{widths[i]}}"
-            for i in range(len(columns))
+            f"{str(row[index]):<{widths[index]}}"
+            for index in range(len(columns))
         ))
 
-try:
-    with open(DATASET_PATH, "r", encoding="utf-8") as file:
-        dataset = json.load(file)
 
-    question = normalize(input("Enter your question: "))
+def main():
+    question = input("Enter your question: ").strip()
 
-    question_map = {}
+    if not question:
+        print("Please enter a question.")
+        return
 
-    for item in dataset:
-        normalized_question = normalize(item["question"])
-        question_map[normalized_question] = item
+    generated = generate_sql(question)
 
-    matched_questions = get_close_matches(
-        question,
-        list(question_map.keys()),
-        n=1,
-        cutoff=0.75
-    )
+    if generated is None:
+        print("Sorry, I cannot safely answer that question with the current SQL generator.")
+        return
 
-    if not matched_questions:
-        print("Sorry, no sufficiently similar question found.")
+    sql, parameters = generated
 
-    else:
-        matched_item = question_map[matched_questions[0]]
-        matched_sql = matched_item["sql"]
+    print("\nGenerated SQL:")
+    print(sql)
 
-        print("\nMatched question:")
-        print(matched_item["question"])
+    if parameters:
+        print("Parameters:", parameters)
 
-        print("\nGenerated SQL:")
-        print(matched_sql)
+    connection = get_readonly_connection()
 
-        connection = get_readonly_connection()
+    try:
+        cursor = connection.execute(sql, parameters)
 
-        try:
-            cursor = connection.cursor()
-            cursor.execute(matched_sql)
+        if cursor.description is None:
+            raise ValueError("Query did not return a result set.")
 
-            if cursor.description is None:
-                raise ValueError("Query did not return a result set.")
+        columns = [description[0] for description in cursor.description]
+        rows = cursor.fetchall()
 
-            columns = [description[0] for description in cursor.description]
-            rows = cursor.fetchall()
+        print("\nQuery Results:\n")
+        display_results(columns, rows)
 
-            print("\nQuery Results:\n")
-            display_results(columns, rows)
+    except (sqlite3.Error, ValueError) as error:
+        print("Execution error:", error)
 
-        finally:
-            connection.close()
+    finally:
+        connection.close()
 
-except FileNotFoundError:
-    print("Error: Required file was not found.")
 
-except json.JSONDecodeError:
-    print("Error: Dataset contains invalid JSON.")
-
-except (sqlite3.Error, ValueError) as error:
-    print("Execution error:", error)
-
-except (KeyError, TypeError):
-    print("Error: Dataset has an invalid structure.")
+if __name__ == "__main__":
+    main()
