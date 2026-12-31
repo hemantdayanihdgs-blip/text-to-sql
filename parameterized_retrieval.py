@@ -66,6 +66,8 @@ def generate_sql(question):
         )
         if match:
             limit = _number(match.group(1))
+            if limit is None or not 1 <= limit <= 1000:
+                return None
             return (
                 "WITH ranked_students AS ("
                 "SELECT name, branch, cgpa, "
@@ -235,7 +237,14 @@ def generate_sql(question):
         groups = credit_match.groups()
         phrase = groups[0] or groups[2]
         raw_value = groups[1] or groups[3]
-        value = _number(raw_value)
+        value = (
+            float(raw_value)
+            if re.fullmatch(r"\d+(?:\.\d+)?", raw_value)
+            else _number(raw_value)
+        )
+
+        if value is None or value < 0 or value > 10:
+            return None
 
         operators = {
             "at least": ">=",
@@ -274,9 +283,12 @@ def generate_sql(question):
     if ranking_match:
         raw_limit = ranking_match.group(1)
         direction = "ASC" if "bottom" in ranking_match.group(0) else "DESC"
+        limit = _number(raw_limit)
+        if limit is None or not 1 <= limit <= 1000:
+            return None
         return (
             f"SELECT * FROM students ORDER BY cgpa {direction} LIMIT ?;",
-            (_number(raw_limit),)
+            (limit,)
         )
 
     ranking_match = re.search(
@@ -289,9 +301,12 @@ def generate_sql(question):
     if ranking_match:
         raw_limit, direction = ranking_match.groups()
         sql_direction = "ASC" if direction in ("lowest", "weakest") else "DESC"
+        limit = _number(raw_limit)
+        if limit is None or not 1 <= limit <= 1000:
+            return None
         return (
             f"SELECT * FROM students ORDER BY cgpa {sql_direction} LIMIT ?;",
-            (_number(raw_limit),)
+            (limit,)
         )
 
     if re.search(
@@ -309,6 +324,12 @@ def generate_sql(question):
         r"\b(average|mean)\s+cgpa\b.*\b(college|all|overall)\b",
         text
     ):
+        branch_match = re.search(r"\b(CSE|ECE|IT)\b", text, re.IGNORECASE)
+        if branch_match and re.search(r"\b(students?|branch|department)\b", text):
+            return (
+                "SELECT AVG(cgpa) FROM students WHERE branch = ?;",
+                (branch_match.group(1).upper(),)
+            )
         return (
             "SELECT AVG(cgpa) FROM students;",
             ()
