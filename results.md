@@ -87,3 +87,46 @@ The only supported question scored as correct was “Show courses with at least 
 
 **Normalization correction:** This run was performed after correcting the normalization expression in `run_scores.py` to `re.sub(r"[^\w\s]", "", text)`, matching the intended removal of punctuation while retaining word characters and whitespace. The earlier malformed character class could remove valid text characters and invalidate the comparison, so only this corrected run should be used as the clean 20-case scorer result.
 
+
+
+## Week 4 retrieval and component stress diagnostic
+
+**Status:** Reported from the user's local Windows/VS Code run. The portable diagnostic harness is a first-pass synthetic stress test, not a 20,000-unique-question benchmark.
+
+### Retrieval stress results
+
+| Category | Generated | Scored | Correct | Wrong | No answer | Empty reference skipped |
+|---|---:|---:|---:|---:|---:|---:|
+| CGPA comparison | 5,040 | 885 | 51 | 834 | 2,955 | 1,200 |
+| CGPA between | 1,456 | 993 | 0 | 993 | 359 | 104 |
+| Top/bottom N | 800 | 242 | 17 | 225 | 558 | 0 |
+| Branch | 90 | 19 | 12 | 7 | 71 | 0 |
+| **Total supported categories** | **7,386** | **2,139** | **80** | **2,059** | **3,943** | **1,304** |
+
+Among scored supported cases, 80 of 2,139 were correct (3.74% conditional result-equivalence accuracy). This is not accuracy across all generated inputs.
+
+### Unsupported-query stress results
+
+| Metric | Observed |
+|---|---:|
+| Generated unsupported cases | 96 |
+| Correctly refused | 93 |
+| Answered incorrectly | 3 |
+| Refusal rate | 96.88% |
+
+### Neural component stress results
+
+| Component | Cases | Mismatches | Additional observation |
+|---|---:|---:|---|
+| Attention | 3,000 | 0 | 220 batches flagged as containing NaNs; 190 deliberately fully masked rows |
+| Positional encoding | 300 | 0 | None reported |
+
+The attention NaN counter requires follow-up. Zero mismatches does not establish that all outputs were finite.
+
+### Interpretation and limitations
+
+- The four supported retrieval categories generated 7,386 cases. The harness's printed retrieval_cases=7482 includes an additional 96 unsupported cases.
+- 2,139 supported cases had non-empty reference results and were scored. Empty-reference cases are inconclusive and were skipped, not counted as correct.
+- Fixed stored-SQL fuzzy retrieval cannot reliably substitute arbitrary numeric values or construct new SQL. The 0% CGPA-between result is consistent with this limitation, but individual prompts and matched IDs are needed to confirm exact causes.
+- The classifier audit was not run.
+- These results are a diagnostic baseline, not a broad real-world benchmark and not evidence of general Text-to-SQL capability.
