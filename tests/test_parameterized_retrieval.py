@@ -87,5 +87,22 @@ class ParameterizedRetrievalTests(unittest.TestCase):
                 self.assertIsNone(generate_sql(question))
 
 
+    def test_extremely_large_ranking_limit_is_rejected(self):
+        self.assertIsNone(
+            generate_sql("Show the top 99999999999999999999 students")
+        )
+
+    def test_decimal_credit_comparison_uses_numeric_parameter(self):
+        sql, parameters = generate_sql("Show courses with more than 3.5 credits")
+        self.assertIn("credits > ?", sql)
+        self.assertEqual(parameters, (3.5,))
+
+    def test_branch_average_keeps_branch_filter(self):
+        self.assertEqual(
+            generate_sql("Show the average CGPA of CSE students"),
+            ("SELECT AVG(cgpa) FROM students WHERE branch = ?;", ("CSE",))
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
