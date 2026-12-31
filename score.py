@@ -1,7 +1,9 @@
+
 from collections import Counter
 import math
 import sqlite3
 from db import authorize
+
 
 def normalize_value(value):
     if isinstance(value, float):
@@ -14,15 +16,43 @@ def normalize_value(value):
         return ("bytes", value.hex())
     return value
 
-def fetch_query_result(connection, sql):
+
+def unpack_query(query):
+    if isinstance(query, str):
+        return query, ()
+
+    if isinstance(query, tuple) and len(query) == 2:
+        sql, parameters = query
+
+        if not isinstance(sql, str):
+            raise ValueError("SQL query must be a string.")
+
+        if not isinstance(parameters, (tuple, list)):
+            raise ValueError("SQL parameters must be a tuple or list.")
+
+        return sql, parameters
+
+    raise ValueError("Query must be a SQL string or an (SQL, parameters) tuple.")
+
+
+def fetch_query_result(connection, query):
+    sql, parameters = unpack_query(query)
+
     connection.set_authorizer(authorize)
     cursor = connection.cursor()
-    cursor.execute(sql)
+    cursor.execute(sql, parameters)
+
     if cursor.description is None:
         raise ValueError("SQL must return a result set.")
+
     columns = tuple(description[0] for description in cursor.description)
-    rows = [tuple(normalize_value(value) for value in row) for row in cursor.fetchall()]
+    rows = [
+        tuple(normalize_value(value) for value in row)
+        for row in cursor.fetchall()
+    ]
+
     return columns, rows
+
 
 def compare_query_results(connection, candidate_sql, reference_sql, order_sensitive=False):
     candidate_columns, candidate_rows = fetch_query_result(connection, candidate_sql)
@@ -47,7 +77,11 @@ def compare_query_results(connection, candidate_sql, reference_sql, order_sensit
             "order_sensitive": order_sensitive
         }
 
-    rows_match = candidate_rows == reference_rows if order_sensitive else Counter(candidate_rows) == Counter(reference_rows)
+    rows_match = (
+        candidate_rows == reference_rows
+        if order_sensitive
+        else Counter(candidate_rows) == Counter(reference_rows)
+    )
 
     return {
         "match": rows_match,
@@ -59,9 +93,15 @@ def compare_query_results(connection, candidate_sql, reference_sql, order_sensit
         "order_sensitive": order_sensitive
     }
 
+
 def score_query(connection, candidate_sql, reference_sql, order_sensitive=False):
     try:
-        return compare_query_results(connection, candidate_sql, reference_sql, order_sensitive)
+        return compare_query_results(
+            connection,
+            candidate_sql,
+            reference_sql,
+            order_sensitive
+        )
     except (sqlite3.Error, ValueError) as error:
         return {
             "match": False,
