@@ -401,3 +401,73 @@ The reported retrieval_cases=7482 includes the 96 unsupported cases. The four su
 3. Replace fixed-example-only retrieval for numeric comparisons, ranges and top/bottom N with intent-aware parameter extraction and parameterised SQL templates, while retaining explicit refusal for unsupported intents.
 4. Inspect the attention harness's NaN counter and verify finite outputs for all non-fully-masked rows.
 5. Rerun the same deterministic test set and compare category-level metrics. Do not claim a 20,000-unique-question benchmark until such a set is built and counted.
+
+
+## FL-019: Permissive question matching silently ignored constraints
+
+**Stage:** Week 4 project audit  
+**Component:** Rule-based question-to-SQL generator  
+**Status:** Fixed by replacing permissive matching with strict complete-question patterns
+
+### Observation
+
+Earlier generator behaviour could accept a question containing multiple conditions while only applying one condition. Examples identified in the external audit included year plus CGPA filters, multiple CGPA bounds, branch plus CGPA filters, negation, and aggregate questions with an additional condition. Some unsupported requests could also fall through to a generic student query.
+
+### Resolution
+
+The active generator was changed to use strict full-question matching for a limited set of supported templates. Values are passed as SQL parameters. Questions containing unsupported extra conditions, negation or unrecognized wording are rejected rather than partially interpreted.
+
+### Trade-off
+
+The stricter baseline intentionally rejects some reasonable paraphrases and compound questions. This reduces silent partial answers but does not solve natural-language understanding. Do not expand the rule set indefinitely; Week 5 should evaluate a pretrained model and compare it with this conservative baseline.
+
+### Regression coverage
+
+The updated unit tests cover comparisons, ranges, ranking, branch filters, averages, counts, decimal credits, unsafe requests, compound conditions, excessive ranking limits and extra text. The full unittest discovery command passed in the PR #2 GitHub Actions run.
+
+## FL-020: External audit identified remaining coverage and evaluation gaps
+
+**Stage:** Week 4 external review  
+**Component:** End-to-end Text-to-SQL behaviour  
+**Status:** Findings recorded; model-stage work pending
+
+### Observation
+
+A second external audit supplied by the project owner reported failures involving year plus CGPA constraints, multiple simultaneous CGPA constraints, conditional aggregates, negation and unsupported hostel-related questions. The audit also reported a large new diagnostic set with substantial wrong and unsafe answers in the then-current implementation.
+
+### Interpretation
+
+These figures are external audit results supplied during project development. They have not been independently reproduced from a committed, versioned test set in this repository and must not be presented as a verified benchmark score.
+
+The findings motivated strict full-question matching and conservative rejection. The strict baseline does not yet support the full set of compound or conditional requests identified by the audit.
+
+### Next steps
+
+1. Preserve the original audit findings as historical evidence.
+2. Build a versioned, reproducible test set with reference SQL and explicit supported/unsupported labels.
+3. Report execution errors, result-equivalence errors, refusals and unsafe answers separately.
+4. Evaluate a pretrained model on an untouched benchmark before tuning.
+
+## FL-021: Small generator simulation passed, but does not establish benchmark accuracy
+
+**Stage:** End of Week 4 simulation  
+**Component:** Strict parameterized SQL baseline  
+**Status:** Smoke test completed; representative benchmark still required
+
+### Observation
+
+A 24-question local simulation exercised the current generator logic against a temporary in-memory SQLite database with a fixture matching the expected table structure and record counts.
+
+- Supported questions: 12
+- Supported questions producing executable SQL: 12
+- Unsupported questions: 12
+- Unsupported questions correctly rejected: 12
+- SQL execution errors: 0
+
+### Scope limitation
+
+The simulation used synthetic sample records, not the repository's committed `database/college.db`. It was a small, manually selected test set and was not a held-out or independently reviewed benchmark. It tests whether selected patterns generate executable SQL and whether selected unsupported prompts are refused. It does not establish general semantic accuracy, robustness or production safety.
+
+### Next steps
+
+Keep this as a smoke-test record. Build a larger fixed benchmark with reviewed reference SQL and separate supported coverage, result equivalence, rejection and safety metrics.
