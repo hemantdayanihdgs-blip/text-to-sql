@@ -11,6 +11,9 @@ connection = sqlite3.connect(DATABASE_PATH)
 cursor = connection.cursor()
 cursor.execute("PRAGMA foreign_keys = ON")
 
+for table in ["enrollments", "courses", "faculty", "students"]:
+    cursor.execute(f"DELETE FROM {table}")
+
 cursor.execute("""
 CREATE TABLE IF NOT EXISTS students (
     student_id INTEGER PRIMARY KEY,
@@ -101,10 +104,10 @@ enrollments = [
     (15, 108, 302, 7, "A")
 ]
 
-cursor.executemany("INSERT OR IGNORE INTO students VALUES (?, ?, ?, ?, ?)", students)
-cursor.executemany("INSERT OR IGNORE INTO faculty VALUES (?, ?, ?, ?)", faculty)
-cursor.executemany("INSERT OR IGNORE INTO courses VALUES (?, ?, ?, ?)", courses)
-cursor.executemany("INSERT OR IGNORE INTO enrollments VALUES (?, ?, ?, ?, ?)", enrollments)
+cursor.executemany("INSERT INTO students VALUES (?, ?, ?, ?, ?)", students)
+cursor.executemany("INSERT INTO faculty VALUES (?, ?, ?, ?)", faculty)
+cursor.executemany("INSERT INTO courses VALUES (?, ?, ?, ?)", courses)
+cursor.executemany("INSERT INTO enrollments VALUES (?, ?, ?, ?, ?)", enrollments)
 
 connection.commit()
 
