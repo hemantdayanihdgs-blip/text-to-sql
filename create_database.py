@@ -11,9 +11,6 @@ connection = sqlite3.connect(DATABASE_PATH)
 cursor = connection.cursor()
 cursor.execute("PRAGMA foreign_keys = ON")
 
-for table in ["enrollments", "courses", "faculty", "students"]:
-    cursor.execute(f"DELETE FROM {table}")
-
 cursor.execute("""
 CREATE TABLE IF NOT EXISTS students (
     student_id INTEGER PRIMARY KEY,
@@ -54,6 +51,9 @@ CREATE TABLE IF NOT EXISTS enrollments (
     FOREIGN KEY (course_id) REFERENCES courses(course_id)
 )
 """)
+
+for table in ["enrollments", "courses", "faculty", "students"]:
+    cursor.execute(f"DELETE FROM {table}")
 
 students = [
     (101, "Aarav", "CSE", 2, 8.5),
