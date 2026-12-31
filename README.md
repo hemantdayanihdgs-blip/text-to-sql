@@ -165,6 +165,12 @@ db.py uses a read-only SQLite URI and an authorizer. This is useful layered prot
     ├── failure_log.md          # Engineering failures and fixes
     └── results.md              # Evaluation history
 
+## Weekly learning guides
+
+- [Week 3: PyTorch and neural networks](week3/README.md)
+- [Week 4: NLP foundations and Transformer architecture](week4/README.md)
+- [Week 4 experiment tracking](week4/results.md)
+
 ## Run and test the current project
 
 Run from the repository root in the activated project environment.
