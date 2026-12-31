@@ -21,10 +21,6 @@ questions = [
     "find every student",
     "show students and their branches",
     "list student information",
-<<<<<<< HEAD
-=======
-
->>>>>>> 13a1aa4 (Add Week 4 NLP and Transformer practical files)
     "find students above 8.5 cgpa",
     "show students below 7 cgpa",
     "find learners from cse",
@@ -33,10 +29,6 @@ questions = [
     "find students with cgpa less than 8",
     "show students whose branch is it",
     "find students with cgpa equal to 8.5",
-<<<<<<< HEAD
-=======
-
->>>>>>> 13a1aa4 (Add Week 4 NLP and Transformer practical files)
     "count all students",
     "how many students are there",
     "calculate average cgpa",
@@ -45,10 +37,6 @@ questions = [
     "calculate the mean cgpa",
     "show number of students in each department",
     "find the total number of learners",
-<<<<<<< HEAD
-=======
-
->>>>>>> 13a1aa4 (Add Week 4 NLP and Transformer practical files)
     "sort students by cgpa",
     "show highest cgpa first",
     "list students in descending order of cgpa",
@@ -59,11 +47,6 @@ questions = [
     "display students in ascending order"
 ]
 
-<<<<<<< HEAD
-labels = [0] * 8 + [1] * 8 + [2] * 8 + [3] * 8
-label_names = ["SELECT", "FILTER", "AGGREGATE", "ORDER"]
-
-=======
 labels = (
     [0] * 8 +
     [1] * 8 +
@@ -72,18 +55,10 @@ labels = (
 )
 
 label_names = ["SELECT", "FILTER", "AGGREGATE", "ORDER"]
->>>>>>> 13a1aa4 (Add Week 4 NLP and Transformer practical files)
 
 def tokenize(text):
     return re.findall(r"[a-z0-9.]+", text.lower())
 
-<<<<<<< HEAD
-
-tokenized_questions = [tokenize(question) for question in questions]
-counter = Counter(token for sentence in tokenized_questions for token in sentence)
-
-vocabulary = {"<PAD>": 0, "<UNK>": 1}
-=======
 tokenized_questions = [tokenize(q) for q in questions]
 
 counter = Counter(
@@ -94,21 +69,10 @@ vocabulary = {
     "<PAD>": 0,
     "<UNK>": 1
 }
->>>>>>> 13a1aa4 (Add Week 4 NLP and Transformer practical files)
 
 for token in counter:
     vocabulary[token] = len(vocabulary)
 
-<<<<<<< HEAD
-max_length = max(len(question) for question in tokenized_questions)
-
-
-def encode_question(question):
-    tokens = tokenize(question)
-    ids = [vocabulary.get(token, vocabulary["<UNK>"]) for token in tokens]
-    ids = ids[:max_length]
-    ids += [vocabulary["<PAD>"]] * (max_length - len(ids))
-=======
 max_length = max(len(q) for q in tokenized_questions)
 
 def encode_question(question):
@@ -123,7 +87,6 @@ def encode_question(question):
 
     ids += [vocabulary["<PAD>"]] * (max_length - len(ids))
 
->>>>>>> 13a1aa4 (Add Week 4 NLP and Transformer practical files)
     return torch.tensor(ids, dtype=torch.long)
 
 
@@ -144,35 +107,20 @@ class QuestionDataset(Dataset):
 
 indices = list(range(len(questions)))
 random.shuffle(indices)
-<<<<<<< HEAD
-=======
-
->>>>>>> 13a1aa4 (Add Week 4 NLP and Transformer practical files)
 split = int(len(indices) * 0.75)
 
 train_indices = indices[:split]
 test_indices = indices[split:]
 
-<<<<<<< HEAD
-train_questions = [questions[index] for index in train_indices]
-train_labels = [labels[index] for index in train_indices]
-test_questions = [questions[index] for index in test_indices]
-test_labels = [labels[index] for index in test_indices]
-=======
 train_questions = [questions[i] for i in train_indices]
 train_labels = [labels[i] for i in train_indices]
 
 test_questions = [questions[i] for i in test_indices]
 test_labels = [labels[i] for i in test_indices]
->>>>>>> 13a1aa4 (Add Week 4 NLP and Transformer practical files)
 
 train_dataset = QuestionDataset(train_questions, train_labels)
 test_dataset = QuestionDataset(test_questions, test_labels)
 
-<<<<<<< HEAD
-train_loader = DataLoader(train_dataset, batch_size=8, shuffle=True)
-test_loader = DataLoader(test_dataset, batch_size=8)
-=======
 train_loader = DataLoader(
     train_dataset,
     batch_size=8,
@@ -183,7 +131,6 @@ test_loader = DataLoader(
     test_dataset,
     batch_size=8
 )
->>>>>>> 13a1aa4 (Add Week 4 NLP and Transformer practical files)
 
 
 class PositionalEncoding(nn.Module):
@@ -198,12 +145,6 @@ class PositionalEncoding(nn.Module):
         )
 
         encoding = torch.zeros(max_length, embedding_dim)
-<<<<<<< HEAD
-        encoding[:, 0::2] = torch.sin(angles)
-        encoding[:, 1::2] = torch.cos(angles[:, :embedding_dim // 2])
-
-        self.register_buffer("encoding", encoding.unsqueeze(0))
-=======
 
         encoding[:, 0::2] = torch.sin(angles)
         encoding[:, 1::2] = torch.cos(
@@ -214,7 +155,6 @@ class PositionalEncoding(nn.Module):
             "encoding",
             encoding.unsqueeze(0)
         )
->>>>>>> 13a1aa4 (Add Week 4 NLP and Transformer practical files)
 
     def forward(self, x):
         return x + self.encoding[:, :x.size(1), :]
@@ -224,10 +164,6 @@ class SQLQuestionClassifier(nn.Module):
     def __init__(
         self,
         vocab_size,
-<<<<<<< HEAD
-        max_length,
-=======
->>>>>>> 13a1aa4 (Add Week 4 NLP and Transformer practical files)
         embedding_dim=32,
         num_heads=4,
         hidden_dim=64,
@@ -241,18 +177,12 @@ class SQLQuestionClassifier(nn.Module):
             padding_idx=0
         )
 
-<<<<<<< HEAD
-        self.position = PositionalEncoding(embedding_dim, max_length)
-
-        encoder_layer = nn.TransformerEncoderLayer(
-=======
         self.position = PositionalEncoding(
             embedding_dim,
             max_length
         )
 
         self.encoder = nn.TransformerEncoderLayer(
->>>>>>> 13a1aa4 (Add Week 4 NLP and Transformer practical files)
             d_model=embedding_dim,
             nhead=num_heads,
             dim_feedforward=hidden_dim,
@@ -260,11 +190,7 @@ class SQLQuestionClassifier(nn.Module):
         )
 
         self.transformer = nn.TransformerEncoder(
-<<<<<<< HEAD
-            encoder_layer,
-=======
             self.encoder,
->>>>>>> 13a1aa4 (Add Week 4 NLP and Transformer practical files)
             num_layers=2
         )
 
@@ -286,10 +212,6 @@ class SQLQuestionClassifier(nn.Module):
         )
 
         valid_tokens = (~padding_mask).unsqueeze(-1)
-<<<<<<< HEAD
-=======
-
->>>>>>> 13a1aa4 (Add Week 4 NLP and Transformer practical files)
         x = x.masked_fill(~valid_tokens, 0)
 
         pooled = x.sum(dim=1) / valid_tokens.sum(dim=1).clamp(min=1)
@@ -298,14 +220,6 @@ class SQLQuestionClassifier(nn.Module):
 
 
 model = SQLQuestionClassifier(
-<<<<<<< HEAD
-    vocab_size=len(vocabulary),
-    max_length=max_length
-).to(device)
-
-criterion = nn.CrossEntropyLoss()
-optimizer = torch.optim.Adam(model.parameters(), lr=0.001)
-=======
     vocab_size=len(vocabulary)
 ).to(device)
 
@@ -315,7 +229,6 @@ optimizer = torch.optim.Adam(
     model.parameters(),
     lr=0.001
 )
->>>>>>> 13a1aa4 (Add Week 4 NLP and Transformer practical files)
 
 epochs = 40
 
@@ -323,18 +236,10 @@ print("Device:", device)
 print("Vocabulary size:", len(vocabulary))
 print("Training examples:", len(train_dataset))
 print("Testing examples:", len(test_dataset))
-<<<<<<< HEAD
-=======
-
->>>>>>> 13a1aa4 (Add Week 4 NLP and Transformer practical files)
 print("\nStarting training...\n")
 
 for epoch in range(epochs):
     model.train()
-<<<<<<< HEAD
-=======
-
->>>>>>> 13a1aa4 (Add Week 4 NLP and Transformer practical files)
     total_loss = 0
 
     for input_ids, targets in train_loader:
@@ -342,11 +247,6 @@ for epoch in range(epochs):
         targets = targets.to(device)
 
         optimizer.zero_grad()
-<<<<<<< HEAD
-        predictions = model(input_ids)
-        loss = criterion(predictions, targets)
-        loss.backward()
-=======
 
         predictions = model(input_ids)
 
@@ -354,19 +254,12 @@ for epoch in range(epochs):
 
         loss.backward()
 
->>>>>>> 13a1aa4 (Add Week 4 NLP and Transformer practical files)
         optimizer.step()
 
         total_loss += loss.item()
 
     if (epoch + 1) % 5 == 0:
         average_loss = total_loss / len(train_loader)
-<<<<<<< HEAD
-        print(f"Epoch {epoch + 1}/{epochs} | Loss: {average_loss:.4f}")
-
-
-model.eval()
-=======
 
         print(
             f"Epoch {epoch + 1}/{epochs} "
@@ -376,7 +269,6 @@ model.eval()
 
 model.eval()
 
->>>>>>> 13a1aa4 (Add Week 4 NLP and Transformer practical files)
 correct = 0
 total = 0
 
@@ -386,10 +278,6 @@ with torch.no_grad():
         targets = targets.to(device)
 
         predictions = model(input_ids)
-<<<<<<< HEAD
-=======
-
->>>>>>> 13a1aa4 (Add Week 4 NLP and Transformer practical files)
         predicted_labels = predictions.argmax(dim=1)
 
         correct += (predicted_labels == targets).sum().item()
@@ -405,21 +293,13 @@ print(f"Test accuracy: {accuracy:.2f}%")
 
 def predict(question):
     model.eval()
-<<<<<<< HEAD
-=======
-
->>>>>>> 13a1aa4 (Add Week 4 NLP and Transformer practical files)
     input_ids = encode_question(question).unsqueeze(0).to(device)
 
     with torch.no_grad():
         output = model(input_ids)
-<<<<<<< HEAD
-        probabilities = torch.softmax(output, dim=1)
-=======
 
         probabilities = torch.softmax(output, dim=1)
 
->>>>>>> 13a1aa4 (Add Week 4 NLP and Transformer practical files)
         predicted_class = output.argmax(dim=1).item()
 
     return (
@@ -440,16 +320,8 @@ custom_questions = [
 
 for question in custom_questions:
     category, confidence = predict(question)
-<<<<<<< HEAD
-=======
-
->>>>>>> 13a1aa4 (Add Week 4 NLP and Transformer practical files)
     print("\nQuestion:", question)
     print("Predicted category:", category)
     print(f"Model confidence: {confidence:.2f}%")
 
-<<<<<<< HEAD
-=======
-
->>>>>>> 13a1aa4 (Add Week 4 NLP and Transformer practical files)
 print("\nWeek 4 practical NLP experiment completed.")
