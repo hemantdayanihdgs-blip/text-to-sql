@@ -58,14 +58,6 @@ def generate_sql(question):
             "comparison"
         ),
         (
-            rf"(?:show|list|find|get) students with cgpa between ({NUMBER}) and ({NUMBER})",
-            "range"
-        ),
-        (
-            rf"(?:show|list|find|get) students whose cgpa between ({NUMBER}) and ({NUMBER})",
-            "range"
-        ),
-        (
             rf"(?:show|list|find|get) courses with (greater than|more than|above|less than|below|under|at least|at most) ({NUMBER}) credits?",
             "credits"
         ),
