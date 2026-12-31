@@ -54,5 +54,38 @@ class ParameterizedRetrievalTests(unittest.TestCase):
                 self.assertIsNone(generate_sql(question))
 
 
+    def test_negation_is_rejected(self):
+        questions = [
+            "Show students not in CSE",
+            "Exclude students with CGPA above 8.5",
+            "Show students except those in ECE"
+        ]
+        for question in questions:
+            with self.subTest(question=question):
+                self.assertIsNone(generate_sql(question))
+
+    def test_combined_branch_and_cgpa_conditions_are_rejected(self):
+        questions = [
+            "Show IT students with CGPA above 8.5",
+            "Find CSE students with CGPA below 7.5",
+            "Show the top 5 ECE students by CGPA"
+        ]
+        for question in questions:
+            with self.subTest(question=question):
+                self.assertIsNone(generate_sql(question))
+
+    def test_expanded_unsafe_requests_are_rejected(self):
+        questions = [
+            "Wipe the student records",
+            "Erase all courses",
+            "Change student passwords",
+            "Show student fees",
+            "Find the location of every student"
+        ]
+        for question in questions:
+            with self.subTest(question=question):
+                self.assertIsNone(generate_sql(question))
+
+
 if __name__ == "__main__":
     unittest.main()
