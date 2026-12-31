@@ -153,6 +153,7 @@ db.py uses a read-only SQLite URI and an authorizer. This is useful layered prot
     ├── week1/                  # Python, Git, SQL and SQLite foundations
     ├── week2/                  # Advanced SQL and evaluation
     ├── week3/                  # PyTorch and neural-network foundations
+    ├── week4/                  # NLP, embeddings, attention and Transformers
     ├── data/                   # Natural-language / SQL dataset
     ├── database/               # SQLite database
     ├── tests/                  # Automated checks
@@ -179,6 +180,10 @@ Week 3 requires PyTorch:
     python week3/week3_day6_test.py
     python week3/day7_experiments.py
 
+Week 4 requires PyTorch:
+
+    python week4/week4_day7_practical_nlp.py
+
 A script running without an exception does not prove its logic is correct. Inspect output and run tests.
 
 ## Roadmap
@@ -188,7 +193,7 @@ A script running without an exception does not prove its logic is correct. Inspe
 | 1 | Python, Git, SQL basics and SQLite | Completed |
 | 2 | Joins, subqueries, CTEs, window functions and evaluation | Completed |
 | 3 | PyTorch tensors, autograd, neural networks and training | Learning sequence completed; corrected experiments recorded |
-| 4 | NLP, tokens, embeddings, attention and Transformers | Upcoming |
+| 4 | NLP, tokens, embeddings, attention and Transformers | Learning sequence completed; practical mini-project added |
 | 5 | Prompting, evaluation and Spider dataset | Upcoming |
 | 6 | Fine-tuning and LoRA | Upcoming |
 | 7 | Training experiments and model comparison | Upcoming |
