@@ -130,3 +130,35 @@ The attention NaN counter requires follow-up. Zero mismatches does not establish
 - Fixed stored-SQL fuzzy retrieval cannot reliably substitute arbitrary numeric values or construct new SQL. The 0% CGPA-between result is consistent with this limitation, but individual prompts and matched IDs are needed to confirm exact causes.
 - The classifier audit was not run.
 - These results are a diagnostic baseline, not a broad real-world benchmark and not evidence of general Text-to-SQL capability.
+
+
+## End-of-Week-4 strict-generator simulation
+
+**Status:** Assistant-run local simulation using the current generator logic and a temporary in-memory SQLite fixture. This was not run against the committed `database/college.db`.
+
+| Metric | Observed |
+|---|---:|
+| Total questions | 24 |
+| Supported questions | 12 |
+| Supported questions generating executable SQL | 12 |
+| Unsupported questions | 12 |
+| Unsupported questions correctly rejected | 12 |
+| SQL execution errors | 0 |
+
+The fixture contained 11 sample students, 4 faculty members, 7 courses and 15 enrollments. The records were synthetic. The test covered CGPA comparisons and ranges, top/bottom ranking, branch filtering, averages, counts, all-student listing, course-credit filtering, and selected unsupported or compound requests.
+
+**Interpretation:** 12/12 selected supported prompts executed and 12/12 selected unsupported prompts were rejected. This is a small smoke test, not a representative benchmark and not a general Text-to-SQL accuracy score. It must not be combined with the historical fuzzy-retrieval metrics or the externally supplied audit figures.
+
+## Week 4 external audit findings and status
+
+The project owner supplied two external audits reporting failures in compound conditions, negation, conditional aggregation and unsupported requests. The findings informed the strict full-question matching change recorded in FL-019 and FL-020.
+
+The external audit numbers are not independently reproduced from a committed versioned test set. They are retained as diagnostic history, not as verified project benchmark scores.
+
+## Current evaluation position
+
+- The strict generator has focused unit-test coverage and passed the full unittest discovery run in the PR #2 GitHub Actions check.
+- The small 24-question simulation passed within its stated synthetic-fixture scope.
+- No pretrained Text-to-SQL model has yet been evaluated.
+- No Spider exact-match or execution-accuracy score exists yet.
+- No representative held-out benchmark score should currently be claimed.
