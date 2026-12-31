@@ -26,7 +26,7 @@ def generate_sql(question):
     text = " ".join(question.lower().split())
 
     if re.search(
-        r"\b(delete|drop|update|insert|alter|truncate|create)\b",
+        r"\b(delete|drop|update|insert|alter|truncate|create|remove|erase|wipe|change|password|fees|location)\b",
         text
     ):
         return None
@@ -164,6 +164,12 @@ def generate_sql(question):
             "WHERE e.enrollment_id IS NULL;",
             ()
         )
+
+    if re.search(r"\\b(not|exclude|except)\\b", text) or (
+        re.search(r"\\b(cse|ece)\\b|\\bit (branch|department|students)\\b|\\bfrom it\\b", text)
+        and re.search(r"\\b(cgpa|top|bottom)\\b", text)
+    ):
+        return None
 
     range_match = re.search(
         r"\bcgpa\s+between\s+(\d+(?:\.\d+)?)\s+and\s+(\d+(?:\.\d+)?)\b",
