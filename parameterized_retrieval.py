@@ -165,9 +165,9 @@ def generate_sql(question):
             ()
         )
 
-    if re.search(r"\\b(not|exclude|except)\\b", text) or (
-        re.search(r"\\b(cse|ece)\\b|\\bit (branch|department|students)\\b|\\bfrom it\\b", text)
-        and re.search(r"\\b(cgpa|top|bottom)\\b", text)
+    if re.search(r"\b(not|exclude|except)\b", text) or (
+        re.search(r"\b(cse|ece)\\b|\\bit (branch|department|students)\\b|\\bfrom it\b", text)
+        and re.search(r"\b(cgpa|top|bottom)\b", text)
     ):
         return None
 
